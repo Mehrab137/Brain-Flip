@@ -3,7 +3,7 @@
 =====================================================================
   BRAIN FLIP — couch party game (1 TV host + many phone controllers)
   Single file. Rooms run on Firebase Realtime Database (same setup as the Hand Cricket game)
-  + QRCode.js + Web Speech + Web Audio.
+  + QRCode.js + Web Audio.
 
   HOW TO LAUNCH
   -------------
@@ -628,7 +628,7 @@ function show(el, on=true){ el.hidden = !on; }
 async function keepAwake(){ try{ if(navigator.wakeLock) await navigator.wakeLock.request('screen'); }catch(e){} }
 
 /* =====================================================================
-   AUDIO (Web Audio synth) + VOICE (Web Speech)
+   AUDIO (Web Audio synth) + VOICE (recorded lines)
    ===================================================================== */
 const Sfx = {
   ctx:null, muted:false,
@@ -665,31 +665,48 @@ const Sfx = {
     this.tone(1047,.9,'square',.15,1.4); this.tone(784,.9,'triangle',.15,1.4);
   }
 };
+/* The host's voice is recorded in advance (tools/make_voice.py), so it sounds the same on every TV.
+   voice.mp3 holds all the lines; voice.json says where each one starts. If they can't load, the game just stays quiet. */
 const Voice = {
-  muted:false,
-  speak(text, {rate=1.05, pitch=1}={}){
-    return new Promise(res=>{
-      if(!('speechSynthesis' in window) || this.muted || !text){ res(); return; }
-      try{
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang='en-US'; u.rate=rate; u.pitch=pitch; u.volume=1;
-        let done=false; const fin=()=>{ if(!done){ done=true; res(); } };
-        u.onend=fin; u.onerror=fin; setTimeout(fin, 4000);
-        window.speechSynthesis.speak(u);
-      }catch(e){ res(); }
-    });
+  muted:false, clips:null, buf:null, playing:[], last:'',
+  async load(){
+    try{
+      const get=(u,as)=>fetch(u).then(r=>{ if(!r.ok) throw new Error(u+' '+r.status); return r[as](); });
+      const [map,mp3]=await Promise.all([get('voice.json','json'),get('voice.mp3','arrayBuffer')]);
+      const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+      this.buf=await new Promise((ok,no)=>{ const p=new AC(1,1,44100).decodeAudioData(mp3,ok,no); if(p&&p.catch) p.catch(no); });
+      this.clips=map;
+    }catch(e){ console.warn('playing without the voice:',e.message); }
   },
-  cancel(){ try{ window.speechSynthesis.cancel(); }catch(e){} },
-  prime(){ try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; window.speechSynthesis.speak(u); }catch(e){} }
+  find(key){                                  // 'oof' picks one of oof/0, oof/1, ... and not the one it picked last
+    if(this.clips[key]) return this.clips[key];
+    const all=Object.keys(this.clips).filter(k=>k.startsWith(key+'/')), fresh=all.filter(k=>k!==this.last);
+    if(!all.length) return null;
+    this.last=pick(fresh.length?fresh:all); return this.clips[this.last];
+  },
+  say(...keys){                               // plays the lines one after another; resolves when the last one ends
+    this.cancel();
+    if(this.muted||!this.clips||!Sfx.ctx) return Promise.resolve();
+    const start=Sfx.ctx.currentTime+.02; let t=start;
+    for(const key of keys){
+      const c=this.find(key); if(!c) continue;
+      const n=Sfx.ctx.createBufferSource(); n.buffer=this.buf; n.connect(Sfx.ctx.destination);
+      n.start(t,Math.max(0,c[0]-.03),c[1]+.1); this.playing.push(n); t+=c[1]+.12;
+    }
+    Music.softTill=t;
+    return new Promise(res=>setTimeout(res,(t-start)*1000));
+  },
+  cancel(){ this.playing.forEach(n=>{ try{ n.stop(); }catch(e){} }); this.playing=[]; }
 };
 
 /* background groove: made on the spot like the other sounds, and it speeds up with the timer */
 const Music = {
   muted:false, on:false, step:0, next:0, iv:0,
+  softTill:0,                                 // the music plays softer until then, while the voice talks
   start(){ if(!Sfx.ctx||this.on) return; this.on=true; this.step=0; this.next=Sfx.ctx.currentTime+.1; this.iv=setInterval(()=>this.fill(),60); },
   stop(){ this.on=false; clearInterval(this.iv); },
   note(freq,t,dur,type,vol){
-    const cx=Sfx.ctx, o=cx.createOscillator(), g=cx.createGain();
+    const cx=Sfx.ctx, o=cx.createOscillator(), g=cx.createGain(); if(t<this.softTill) vol*=.45;
     o.type=type; o.frequency.setValueAtTime(freq,t); if(type==='sine') o.frequency.exponentialRampToValueAtTime(45,t+dur);
     g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
     o.connect(g); g.connect(cx.destination); o.start(t); o.stop(t+dur+.02);
@@ -708,29 +725,15 @@ const Music = {
     }
   }
 };
-/* names are stored in capitals; lower-case them so the voice reads a word and not separate letters */
-const sayName = p => p.name.charAt(0)+p.name.slice(1).toLowerCase();
-const HYPE = {
-  last:  ['One heart left, NAME!','Careful, NAME!','NAME is hanging by a thread!','Last chance, NAME!'],
-  fire:  ["NAME's on fire!",'Unstoppable, NAME!','Somebody stop NAME!'],
-  saved: ['Shield! Lucky, NAME!','Saved by the shield, NAME!'],
-  oof:   ['Oof, NAME!','Oh no, NAME!','Really, NAME?','Ouch, NAME!'],
-  fast:  ['NAME is lightning!','Too quick, NAME!','Speedy, NAME!'],
-  all:   ['Everybody got it!','Big brains!','Too easy!']
-};
+/* a short remark after an answer, about whatever was most worth mentioning */
 function hype(results, fastest){
-  const one=f=>{ const l=results.filter(f); return l.length?pick(l).p:null; };
-  let p, kind;
-  if((p=one(r=>!r.ok&&!r.blocked&&r.p.lives===1))) kind='last';
-  else if((p=one(r=>r.ok&&[5,8,12].includes(r.p.streak)))) kind='fire';
-  else if((p=one(r=>r.blocked))) kind='saved';
-  else if(Math.random()<.5){
-    if((p=one(r=>!r.ok))) kind='oof';
-    else if(fastest&&Math.random()<.6){ p=fastest.p; kind='fast'; }
-    else if(results.length>1) kind='all';
-  }
-  if(!kind) return;
-  Voice.cancel(); Voice.speak(pick(HYPE[kind]).replace('NAME',p?sayName(p):''),{rate:1.25,pitch:1.2});
+  const any=f=>results.some(f);
+  let line='';
+  if(any(r=>!r.ok&&!r.blocked&&r.p.lives===1)) line='last';
+  else if(any(r=>r.ok&&[5,8,12].includes(r.p.streak))) line='fire';
+  else if(any(r=>r.blocked)) line='saved';
+  else if(Math.random()<.5) line=any(r=>!r.ok)?'oof' : fastest&&Math.random()<.6?'fast' : results.length>1?'all':'';
+  if(line) Voice.say(line);
 }
 
 /* =====================================================================
@@ -796,7 +799,7 @@ const H = {
 };
 
 function startHost(){
-  H.started = true;
+  H.started = true; Voice.load();
   show($('#host')); Confetti.init(); keepAwake();
   bindHostUI();
   if(!fbDb){ $('#netBadge').textContent='Offline'; $('#roomCode').textContent='ERR'; $('#joinUrl').textContent='Can’t reach the internet. Check the connection and reload.'; return; }
@@ -1085,7 +1088,7 @@ function makeRuleSeq(){
 }
 function startGame(){
   if(H.phase!=='lobby') return;
-  Sfx.init(); Voice.prime();
+  Sfx.init();
   for(const [cid,p] of H.players) if(!p.connected) H.players.delete(cid);
   if(!H.players.size) return;
   H.players.forEach(p=>{ p.inGame=true; resetPlayer(p); });
@@ -1120,7 +1123,7 @@ async function runGame(){
 }
 async function countdown(){
   const el=$('#countdown'), sp=el.querySelector('span');
-  el.classList.add('show'); Voice.speak('Get ready!');
+  el.classList.add('show'); Voice.say('start');
   for(const n of ['3','2','1','Flip!']){
     sp.style.animation='none'; void sp.offsetWidth; sp.style.animation='';
     sp.textContent=n; Sfx.beep(n==='Flip!'?0:1);
@@ -1164,7 +1167,7 @@ async function comebackHeart(){
   el.querySelector('.cb1').textContent=full?'🛡️':'💖';
   el.querySelector('.cb2').textContent=p.emoji+' '+p.name; el.querySelector('.cb3').textContent='Last place gets '+got+'. Go on, catch up.';
   el.classList.add('show'); updateScoreboard(); send(p,{t:'gift',shield:full}); Sfx.streak();
-  Voice.cancel(); Voice.speak('Comeback time! '+sayName(p)+' gets '+got+'!',{pitch:1.15});
+  Voice.say('comeback');
   await wait(2300); el.classList.remove('show');
 }
 /* the moment a bigger game is down to two players: split screen, slow zoom, dramatic voice */
@@ -1180,20 +1183,20 @@ async function maybeDuel(){
   });
   el.classList.add('show'); g.classList.add('duel'); Sfx.gong();
   broadcast({t:'duel'}, p=>p.inGame&&p.alive);
-  Voice.cancel(); Voice.speak('Final two. '+sayName(two[0])+', versus '+sayName(two[1])+'.',{rate:.8,pitch:.4});
+  Voice.say('duel');
   await wait(3400); el.classList.remove('show');
 }
 async function ruleSwitch(rule){
   H.rule=rule; H.cur=null;
   setRuleVars(rule);
   const b=$('#ruleBanner'); 
-  const LBL={twist:['Now the opposite','Now the opposite!'],combo:['Two things at once','Two things at once!']}[rule.kind]||['New question','New question!'];
-  b.querySelector('.rb1').textContent=LBL[0];
+  const label={twist:'Now the opposite',combo:'Two things at once'}[rule.kind]||'New question';
+  b.querySelector('.rb1').textContent=label;
   b.querySelector('.rb2').textContent=rule.emoji; b.querySelector('.rb3').textContent=rule.q;
   b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
   Sfx.siren(); Voice.cancel();
   broadcast({t:'rule',rule:ruleInfo(rule)}, p=>p.inGame&&p.alive);
-  const speech=Voice.speak(LBL[1]+' '+rule.say,{rate:.95,pitch:1.1});
+  const speech=Voice.say(rule.kind==='simple'?'new':rule.kind,'q:'+rule.id);
   await Promise.all([wait(2800), speech]);
   b.classList.remove('show');
   await wait(300);
@@ -1233,7 +1236,7 @@ function runPrompt(idx){
     for(let i=0;i<RULE_EVERY;i++){ const d=document.createElement('i'); if(i<=inBlock) d.className='on'; dots.appendChild(d); }
     H.cards.forEach(c=>{ c.classList.remove('good','bad','locked','fastest'); const r=c.querySelector('.react'); r.className='react'; r.textContent=''; });
     const bar=$('#timerBar'); bar.style.transform='scaleX(1)'; $('#timerWrap').classList.remove('urgent');
-    Voice.cancel(); Voice.speak(item.name,{rate:1.1});
+    Voice.say('w:'+item.name);
     Sfx.pop();
     cur.start=performance.now();
     broadcast({t:'prompt',idx,rule:ruleInfo(rule)}, p=>p.inGame&&p.alive);
@@ -1293,15 +1296,15 @@ function finishPrompt(){
     const left=[...H.players.values()].filter(q=>q.inGame&&q.alive).length;
     const multi=H.startCount>1;
     const who=elimNames.join(' & ');
-    let sub='', say=elimNames.join(' and ')+(elimNames.length>1?' are':' is')+' out!';
+    let sub='';
     if(multi){
-      if(left>=2){ sub=left+' players left'; say+=' '+left+' players left.'; }
-      else if(left===1){ sub='And that leaves one!'; say+=' One player left.'; }
-      else { sub='Nobody left! The best score takes it.'; say+=' The best score takes it.'; }
+      if(left>=2){ sub=left+' players left'; }
+      else if(left===1){ sub='And that leaves one!'; }
+      else { sub='Nobody left! The best score takes it.'; }
     }
     const ob=$('#outBanner'); ob.querySelector('.ob1').textContent=who+(elimNames.length>1?' are out!':' is out!'); ob.querySelector('.ob2').textContent=sub;
     ob.classList.add('show');
-    setTimeout(Sfx.elim.bind(Sfx),350); Voice.cancel(); Voice.speak(say,{pitch:.8});
+    setTimeout(Sfx.elim.bind(Sfx),350); Voice.say(elimNames.length>1?'outs':'out');
   }
   if(!elimNames.length) hype(results, fastest);
   // scoreboard + phones
@@ -1447,7 +1450,7 @@ function endGame(){
   });
   renderAwards(awards);
   if(!soloDead){ Sfx.fanfare(); Confetti.start(); } else Sfx.elim();
-  Voice.cancel(); Voice.speak(soloDead?'Game over!':(winners.map(p=>p.name).join(' and ')+(winners.length>1?' tie!':' wins!')),{pitch:1.15});
+  Voice.say(soloDead?'over':winners.length>1?'tie':'win');
   pushAll();
 }
 
