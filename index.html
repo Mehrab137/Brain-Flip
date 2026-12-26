@@ -18,7 +18,8 @@
                                 the page, click "JOIN AS PLAYER", type the code.
   4) Host presses START (Enter / Space).
   Firebase: needs Anonymous sign-in enabled (already true for your cricket project)
-  and database rules that allow signed-in users to read/write  rooms/BF*.
+  and the Hand Cricket database rules: Brain Flip only uses the room slots those rules allow
+  (listed at "networking" below).
 
   Host keys: Enter/Space = start / play again · Q = quit to lobby
              M = mute sound · V = mute voice · B = mute music · F = fullscreen
@@ -809,10 +810,11 @@ async function openRoom(){
     const user=await withTimeout(ensureAuth(),12000,'signing in to Firebase'); H.uid=user.uid;
     for(let a=0;a<10;a++){
       const code=genCode(), room=fbDb.ref(ROOM_ROOT+code);
-      const claim=await withTimeout(room.transaction(cur=>cur===null?{game:'brainflip',hostId:user.uid,createdAt:firebase.database.ServerValue.TIMESTAMP}:undefined),12000,'reserving a room');
+      const claim=await withTimeout(room.transaction(cur=>cur===null?{hostId:user.uid,createdAt:firebase.database.ServerValue.TIMESTAMP}:undefined),12000,'reserving a room');
       if(!claim.committed) continue;
+      await withTimeout(room.child('state/game').set('brainflip'),12000,'setting up the room');
       H.code=code; H.room=room; room.onDisconnect().remove();
-      room.child('up').on('child_added', s=>{ const m=s.val(); s.ref.remove().catch(()=>{}); onMsg(m); });
+      room.child('actions').on('child_added', s=>{ const m=s.val(); s.ref.remove().catch(()=>{}); onMsg(m); });
       room.child('presence').on('value', s=>onPresence(s.val()||{}));
       $('#roomCode').textContent=code; renderQR();
       let wasOn=false;
@@ -820,8 +822,8 @@ async function openRoom(){
         const on=!!s.val();
         badge.textContent=on?'Online':'Reconnecting…';
         if(on&&wasOn){ // server may have dropped the room while we were offline: restore it
-          room.update({game:'brainflip',hostId:H.uid,createdAt:firebase.database.ServerValue.TIMESTAMP})
-            .then(()=>{ room.onDisconnect().remove(); pushAll(); }).catch(()=>{});
+          room.update({hostId:H.uid,createdAt:firebase.database.ServerValue.TIMESTAMP})
+            .then(()=>room.child('state/game').set('brainflip')).then(()=>{ room.onDisconnect().remove(); pushAll(); }).catch(()=>{});
         }
         if(on) wasOn=true;
       });
@@ -881,13 +883,16 @@ function toggleMusic(){ Music.muted=!Music.muted; $('#btnMusic').classList.toggl
 function toggleFs(){ try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }catch(e){} }
 
 /* ---- networking (Firebase RTDB) ----
-   rooms/BFxxxx/up            phones -> host   (push list: join / answer), host deletes each after reading
-   rooms/BFxxxx/down/<uid>    host  -> phone   {seq, ev, st}  ev = one-off event, st = full state snapshot
-   rooms/BFxxxx/presence/<uid> true while a phone is connected                                         */
+   The database rules (shared with the Hand Cricket game) only allow these places in a room:
+   rooms/BFxxxx/hostId, createdAt       written once when the room is made
+   rooms/BFxxxx/actions                 phones -> host   (join / answer / sabotage / hop), host deletes each after reading
+   rooms/BFxxxx/state/game              'brainflip', so phones can tell it from a cricket room
+   rooms/BFxxxx/state/down/<uid>        host  -> phone   {seq, ev, st}  ev = one-off event, st = full state snapshot
+   rooms/BFxxxx/presence/<uid>          true while a phone is connected                                         */
 function send(p,ev){
   if(!H.room) return;
   p.seq=(p.seq||0)+1;
-  H.room.child('down/'+p.cid).set({seq:p.seq, ev:ev||null, st:snapshot(p)}).catch(()=>{});
+  H.room.child('state/down/'+p.cid).set({seq:p.seq, ev:ev||null, st:snapshot(p)}).catch(()=>{});
 }
 function broadcast(msg, filter){ H.players.forEach(p=>{ if(!filter||filter(p)) send(p,msg); }); }
 function ruleInfo(r){ return r?{id:r.id,q:r.q,emoji:r.emoji,c1:r.c1,kind:r.kind}:null; }
@@ -912,6 +917,7 @@ function pushAll(){ H.players.forEach(p=>send(p,null)); }
 
 function onMsg(m){
   if(!m||typeof m!=='object') return;
+  m.cid=m.uid;                              // checked by the database, so nobody can play as someone else
   if(m.t==='join'){
     const cid=String(m.cid||'').slice(0,40); if(!cid) return;
     let p=H.players.get(cid);
@@ -926,7 +932,7 @@ function onMsg(m){
       }
     }
     else {
-      if(H.players.size>=MAX_PLAYERS){ H.room.child('down/'+cid).set({seq:1,ev:{t:'rejected',reason:'This room is full. Eight is the limit.'}}).catch(()=>{}); return; }
+      if(H.players.size>=MAX_PLAYERS){ H.room.child('state/down/'+cid).set({seq:1,ev:{t:'rejected',reason:'This room is full. Eight is the limit.'}}).catch(()=>{}); return; }
       let name=cleanName(m.name)||('Player '+(H.players.size+1)); const base=name; let n=2;
       while([...H.players.values()].some(q=>q.name===name)) name=(base.slice(0,10)+' '+(n++)).slice(0,12);
       const used=new Set([...H.players.values()].map(q=>q.color));
@@ -1474,14 +1480,14 @@ function startController(prefill){
   };
   $('#cSeat').onclick=()=>{
     const b=$('#cSeat'); b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); if(navigator.vibrate) navigator.vibrate(15);
-    if(C.room) C.room.child('up').push({t:'hop',cid:C.cid}).catch(()=>{});
+    if(C.room) up({t:'hop'}).catch(()=>{});
   };
   $('#btnSabo').onclick=()=>{ C.saboOpen=true; $('#saboMsg').textContent=''; $('#saboMsg').className=''; renderCtrl(); };
   $('#btnSaboBack').onclick=()=>{ C.saboOpen=false; renderCtrl(); };
   $('#btnFlip').onclick=()=>{
     if(!C.saboTarget||!C.room) return;
     $('#saboMsg').textContent='Sending…'; $('#saboMsg').className='';
-    C.room.child('up').push({t:'sabo',cid:C.cid,target:C.saboTarget,kind:C.saboMove});
+    up({t:'sabo',target:C.saboTarget,kind:C.saboMove});
   };
   Object.entries(SABO_MOVES).forEach(([k,mv])=>{
     const b=document.createElement('button'); b.type='button'; b.dataset.k=k; b.textContent=mv.icon+' '+mv.name;
@@ -1507,7 +1513,7 @@ function ctrlJoin(){
   if(!fbDb){ setStatus('No internet. Check your connection and reload.'); return; }
   if(C.joined && C.room && code===C.code){          // already in the room: just change the name
     C.name=name; store.set('bf_name',name);
-    C.room.child('up').push({t:'join',cid:C.cid,name,emoji:C.emoji});
+    up({t:'join',name,emoji:C.emoji});
     $('#btnJoin').textContent='Join'; show($('#cJoin'),false); show($('#cMain')); renderCtrl(); return;
   }
   C.code=code; C.name=name; store.set('bf_name',name); setStatus('Connecting…');
@@ -1520,6 +1526,10 @@ function ctrlBack(msg){
   C.joined=false; C.hostGone=false; C.connected=true; C.room=null; sess.set('bf_active','');
   setStatus(msg||''); $('#btnJoin').disabled=false; show($('#cJoin')); show($('#cMain'),false);
 }
+/* phone -> host. The database only accepts messages that carry an id and the sender's own uid. */
+function up(msg){
+  return C.room.child('actions').push({...msg, id:genCid(), uid:C.cid});
+}
 function markPresence(){
   if(!C.room) return;
   const r=C.room.child('presence/'+C.cid); r.set(true); r.onDisconnect().remove();
@@ -1530,14 +1540,14 @@ async function ctrlConnect(){
     const user=await withTimeout(ensureAuth(),12000,'signing in to Firebase'); C.cid=user.uid;
     const room=fbDb.ref(ROOM_ROOT+C.code);
     setStatus('Looking for room '+C.code+'…');
-    const game=(await withTimeout(room.child('game').once('value'),12000,'looking up the room')).val();
+    const game=(await withTimeout(room.child('state/game').once('value'),12000,'looking up the room')).val();
     if(game!=='brainflip'){ ctrlBack('No room with that code. Check the TV and try again.'); return; }
     setStatus('Finding you a seat…');
     C.room=room; C.joined=true; C.lastIdx=-1; sess.set('bf_active',C.code);
     markPresence();
     const conRef=fbDb.ref('.info/connected');
     conRef.on('value',s=>{ C.connected=!!s.val(); if(C.connected) markPresence(); renderCtrl(); });
-    const downRef=room.child('down/'+C.cid);
+    const downRef=room.child('state/down/'+C.cid);
     let first=true, lastSeq=0, had=false;
     downRef.on('value',s=>{
       const m=s.val();
@@ -1554,7 +1564,7 @@ async function ctrlConnect(){
       lastSeq=m.seq; applyHostMsg(m, first); first=false;
     });
     C.refs=[conRef,downRef];
-    room.child('up').push({t:'join',cid:C.cid,name:C.name,emoji:C.emoji});
+    up({t:'join',name:C.name,emoji:C.emoji});
     show($('#cJoin'),false); show($('#cMain')); renderCtrl();
     setTimeout(()=>{ if(C.joined && !had && !C.hostGone) setStatus(''); },100);
   }catch(e){
@@ -1636,7 +1646,7 @@ function ctrlAnswer(v){
   const ms=Math.round(performance.now()-C.promptAt);
   s.open=false;
   $('#btnTrue').classList.toggle('chosen',v===true); $('#btnFalse').classList.toggle('chosen',v===false);
-  C.room.child('up').push({t:'answer',cid:C.cid,v,idx:s.idx,ms}).catch(()=>{});
+  up({t:'answer',v,idx:s.idx,ms}).catch(()=>{});
   const pu=$('#cPulse'); pu.className=''; void pu.offsetWidth; pu.className=v?'pt':'pf';
   if(navigator.vibrate) navigator.vibrate(25);
   renderCtrl();
