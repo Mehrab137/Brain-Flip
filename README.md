@@ -125,7 +125,7 @@ Eight seats around the table fill up as people scan the code. Tap your own face 
  
 ## Tips
  
-- **Sound and voice on.** The voice reads every word and announces each rule change, and it helps a lot. Turn the TV volume up.
+- **Sound and voice on.** The voice reads every word and announces each rule change, and it helps a lot. Turn the TV volume up. The lines are recorded, so keep `voice.mp3` and `voice.json` next to `index.html`. After adding new words, run `tools/make_voice.py` to record them.
 - **Don't answer the word — answer the rule.** Most mistakes happen right after a rule switch, when your brain is still on the old question.
 - **Speed matters.** Under one second is worth 50% extra. If everyone's already answered, the round ends early, so the pace picks up fast.
 - **Playing with kids?** The word list is family-friendly, and the trick questions make great "wait, really?" moments.
