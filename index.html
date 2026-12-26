@@ -21,7 +21,7 @@
   and database rules that allow signed-in users to read/write  rooms/BF*.
 
   Host keys: Enter/Space = start / play again · Q = quit to lobby
-             M = mute sound · V = mute voice · F = fullscreen
+             M = mute sound · V = mute voice · B = mute music · F = fullscreen
 =====================================================================
 -->
 <html lang="en">
@@ -250,16 +250,16 @@ input.field:focus{border-color:var(--cyan)}
 #cFlash .a{font-size:clamp(3rem,18vw,6rem);line-height:1}#cFlash .b{font-size:1.4rem}
 #cFlash.ok{background:#0b8f3f}#cFlash.no{background:#d6212f}#cFlash.rule{background:linear-gradient(135deg,var(--c1),var(--c2))}
 
-#saboToast{position:absolute;top:13vh;left:50%;transform:translate(-50%,-20px) scale(.8);opacity:0;pointer-events:none;z-index:6;white-space:nowrap;max-width:94vw;
-  font-family:var(--font);font-size:clamp(1.2rem,3vw,2.6rem);background:#2a0a4aee;border:4px solid #e879f9;border-radius:18px;padding:.4rem 1.6rem;box-shadow:0 0 40px #e879f9aa;transition:.25s cubic-bezier(.2,1.6,.4,1);overflow:hidden;text-overflow:ellipsis}
+#saboToast{position:absolute;bottom:0;left:50%;transform:translate(-50%,20px) scale(.8);opacity:0;pointer-events:none;z-index:6;white-space:nowrap;max-width:94vw;
+  font-family:var(--font);font-size:clamp(1rem,2.1vw,1.9rem);background:#2a0a4aee;border:4px solid #e879f9;border-radius:18px;padding:.4rem 1.6rem;box-shadow:0 0 40px #e879f9aa;transition:.25s cubic-bezier(.2,1.6,.4,1);overflow:hidden;text-overflow:ellipsis}
 #saboToast.show{opacity:1;transform:translate(-50%,0) scale(1)}
-.pcard.flipmark::before{content:'🔀';position:absolute;left:-.5rem;top:-1.2rem;font-size:clamp(1.2rem,2.2vw,2rem);animation:flick .35s infinite alternate;z-index:2}
+.pcard.flipmark::before{content:attr(data-fx);position:absolute;left:-.5rem;top:-1.2rem;font-size:clamp(1.2rem,2.2vw,2rem);animation:flick .35s infinite alternate;z-index:2}
 /* phone: sabotage */
 #cMain.flipped #btnTrue{order:3} #cMain.flipped #btnFalse{order:2}
 #btnTrue{order:2} #btnFalse{order:3}
 #cMain.wobble .bigbtn{animation:wob .5s}
 @keyframes wob{0%{transform:translateY(-30px) rotate(-3deg)}50%{transform:translateY(12px) rotate(2deg)}100%{transform:none}}
-#cFlipBanner{position:absolute;left:0;right:0;top:36%;z-index:3;text-align:center;pointer-events:none;font-family:var(--font);font-size:clamp(1.5rem,8vw,2.6rem);color:#fff;text-shadow:0 4px 0 #000,0 0 24px #e879f9;opacity:0}
+#cFlipBanner{position:absolute;left:0;right:0;top:36%;z-index:3;text-align:center;pointer-events:none;font-family:var(--font);font-size:clamp(1rem,5.2vw,2.2rem);white-space:nowrap;color:#fff;text-shadow:0 4px 0 #000,0 0 24px #e879f9;opacity:0}
 #cFlipBanner.show{animation:flipban 1.6s forwards}
 @keyframes flipban{0%{opacity:0;transform:scale(2)}15%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0}}
 #cSabo{position:absolute;inset:0;z-index:9;background:linear-gradient(#240a3a,#0b0b24);display:flex;flex-direction:column;align-items:center;gap:.7rem;padding:calc(env(safe-area-inset-top) + 14px) 16px 16px;text-align:center;overflow:auto}
@@ -271,6 +271,69 @@ input.field:focus{border-color:var(--cyan)}
 #saboList .sp.fl{opacity:.65}
 #saboMsg{min-height:1.4em;font-weight:700}#saboMsg.ok{color:#6bff9a}#saboMsg.no{color:#ff9aa5}
 #cOverlay .btn{margin-top:.5rem}
+/* ---------- floating emoji behind the landing page and lobby ---------- */
+#floaters{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#floaters span{position:absolute;bottom:-12vh;opacity:.3;animation:floatUp linear infinite}
+@keyframes floatUp{to{transform:translateY(-130vh) rotate(360deg)}}
+/* ---------- golden prompt ---------- */
+#goldTag{position:absolute;top:1vh;left:50%;transform:translateX(-50%) scale(0);opacity:0;white-space:nowrap;font-family:var(--font);font-size:clamp(1.2rem,3vw,2.6rem);color:#3a2500;
+  background:linear-gradient(90deg,#ffd000,#fff6b0,#ffd000);background-size:200% 100%;border-radius:999px;padding:.15em 1em;box-shadow:0 0 50px #ffd000cc;z-index:4;transition:transform .25s cubic-bezier(.2,2,.4,1),opacity .15s;animation:shine 1s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
+#sGame.gold #goldTag{transform:translateX(-50%) scale(1);opacity:1}
+#sGame.gold #itemName{color:#ffe14d;text-shadow:0 8px 0 #7a5200,0 0 60px #ffd000}
+#sGame.gold #timerWrap{border-color:#ffd000;box-shadow:0 0 25px #ffd000}
+/* ---------- reveal extras ---------- */
+#itemName{transition:transform .2s}
+#stage:has(#reveal.show) #itemName{transform:translateY(-7vh) scale(.72)}
+#stage:has(#reveal.show) #goldTag{opacity:0}
+#revFast{position:absolute;top:1vh;left:50%;translate:-50% 0;z-index:4;white-space:nowrap;font-family:var(--font);font-size:clamp(1.1rem,2.6vw,2.3rem);color:#10102a;background:var(--fc,#ffe14d);border-radius:999px;padding:.1em .8em;box-shadow:0 0 40px var(--fc,#ffe14d);animation:zap .5s cubic-bezier(.2,2,.4,1)}
+@keyframes zap{0%{transform:scale(0) skewX(-30deg)}60%{transform:scale(1.2) skewX(8deg)}100%{transform:none}}
+.pcard.fastest{box-shadow:0 0 0 5px #fff,0 0 45px var(--pc)}
+.pshield{position:absolute;left:-.6rem;bottom:-.6rem;font-size:clamp(1.3rem,2.2vw,2rem);filter:drop-shadow(0 0 8px #27e8ff);z-index:2}
+/* ---------- rule-change countdown ---------- */
+#ruleWarn{position:fixed;inset:0;z-index:19;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center;background:#05051ae6;visibility:hidden;font-family:var(--font)}
+#ruleWarn.show{visibility:visible}
+#ruleWarn .rw1{font-size:clamp(1.4rem,4.5vw,4rem);color:#ff6b7d;letter-spacing:.05em}
+#ruleWarn .rwn{font-size:clamp(6rem,24vw,18rem);line-height:.9;color:var(--neon);text-shadow:0 10px 0 #000,0 0 60px #ffe14d}
+#ruleWarn .rwn.go{animation:cd .45s}
+#ruleWarn .rwo{position:relative;font-size:clamp(1.2rem,4.2vw,4.4rem);line-height:1.1;width:94vw;height:1.2em}
+#ruleWarn .rwo span{position:absolute;inset:0;white-space:nowrap;color:#fff;text-shadow:0 0 24px var(--c1)}
+#ruleWarn.crack .rwo span{animation:crack .3s}
+@keyframes crack{30%{transform:translate(-6px,3px)}60%{transform:translate(6px,-3px)}}
+#ruleWarn.boom .rwo span{animation:boom .55s ease-in forwards}
+@keyframes boom{to{transform:translate(var(--dx),var(--dy)) rotate(var(--dr));opacity:0}}
+/* ---------- comeback + final two ---------- */
+#comeback{position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:var(--font);visibility:hidden;background:radial-gradient(circle,#c2185bee,#1a0012f5)}
+#comeback.show{visibility:visible}
+#comeback .cb1{font-size:clamp(5rem,18vw,13rem);animation:heart .5s infinite alternate}
+@keyframes heart{to{transform:scale(1.2)}}
+#comeback .cb2{font-size:clamp(2rem,6vw,5rem)} #comeback .cb3{font-size:clamp(1.1rem,3vw,2.4rem);color:var(--neon)}
+#duel{position:fixed;inset:0;z-index:18;display:flex;visibility:hidden;font-family:var(--font);overflow:hidden}
+#duel.show{visibility:visible}
+#duel .side{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;min-width:0;background:radial-gradient(circle,var(--pc),#05051a 85%)}
+#duel.show .side.l{animation:slamL .4s cubic-bezier(.2,1.4,.4,1)} #duel.show .side.r{animation:slamR .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes slamL{from{transform:translateX(-100%)}} @keyframes slamR{from{transform:translateX(100%)}}
+#duel .de{font-size:clamp(6rem,20vw,16rem);line-height:1.1} #duel.show .de{animation:slowzoom 3.4s ease-out both}
+@keyframes slowzoom{from{transform:scale(.75)}to{transform:scale(1.2)}}
+#duel .dn{font-size:clamp(1.6rem,5vw,4.5rem);max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 5px 0 #000}
+#duel .dl{font-size:clamp(1.2rem,3vw,2.6rem);text-shadow:0 3px 0 #000}
+#duel .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:clamp(4rem,14vw,12rem);color:var(--neon);text-shadow:0 8px 0 #000,0 0 60px #ff3347}
+#duel.show .vs{animation:vsin .5s .35s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes vsin{from{transform:translate(-50%,-50%) scale(6);opacity:0}}
+#duel .dt{position:absolute;top:5vh;left:0;right:0;text-align:center;font-size:clamp(1.6rem,5vw,4.5rem);text-shadow:0 5px 0 #000}
+#sGame.duel{background:linear-gradient(100deg,color-mix(in srgb,var(--d1) 60%,#05051a) 0 49.7%,#fff 49.7% 50.3%,color-mix(in srgb,var(--d2) 60%,#05051a) 50.3%)}
+/* ---------- phone: more sabotage ---------- */
+#cMain.shrunk .bigbtn{flex:0 0 auto;align-self:center;width:6.5rem;height:3.6rem;font-size:1.05rem;border-radius:14px;padding:0;margin-top:auto;margin-bottom:auto}
+#cMain.shrunk #btnTrue{margin-right:45vw} #cMain.shrunk #btnFalse{margin-left:45vw}
+#cMain.foggy .bigbtn{filter:blur(9px) grayscale(1);animation:fogshake .22s infinite alternate}
+@keyframes fogshake{from{transform:translate(-10px,5px)}to{transform:translate(10px,-5px)}}
+#cMain.gold #cRule{background:#ffd000;color:#3a2500}
+#saboMoves{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;width:100%;max-width:420px}
+#saboMoves button{font-size:1rem;padding:.7em .3em;border-radius:12px;border:3px solid #ffffff33;background:#000a;color:#fff}
+#saboMoves button.sel{background:#e879f9;color:#10102a;border-color:#fff}
+@media (prefers-reduced-motion:reduce){
+  #host.shake,#flash.go,#floaters span,.backdrop::after,.logo span,#ruleBanner.show,#ruleBanner .rb1{animation:none}
+}
 @media (max-width:360px){#emojiGrid{grid-template-columns:repeat(6,1fr)}}
 @media (max-width:900px) and (orientation:portrait){
   #sLobby{flex-direction:column;overflow:auto;justify-content:flex-start;padding-top:6vh}
@@ -279,6 +342,7 @@ input.field:focus{border-color:var(--cyan)}
 </head>
 <body>
 <div class="backdrop"></div>
+<div id="floaters" aria-hidden="true"></div>
 <noscript><p style="position:relative;z-index:9;padding:2rem">BRAIN FLIP needs JavaScript.</p></noscript>
 
 <!-- ============================ LANDING ============================ -->
@@ -294,7 +358,7 @@ input.field:focus{border-color:var(--cyan)}
     <p><b>Host mode (TV / laptop):</b> open this page and press <i>Host on this screen</i> (or load <code>?host</code>). A QR code and 4-letter room code appear.</p>
     <p><b>Controller mode (phones):</b> scan the TV's QR code (opens <code>?room=ABCD</code>) or press <i>Join as player</i> and type the code. You get two giant buttons: <span class="tag t">TRUE</span> and <span class="tag f">FALSE</span>.</p>
     <p><b>Rooms &amp; QR:</b> the TV creates an online room (Firebase) and shows a QR code that opens this page with the room code in the address, e.g. <code>…/index.html#ABCD</code>. Phones just scan it — no install, no same-Wi-Fi requirement. The page itself must be hosted at a normal web address (like your other game).
-    </p><p><b>Rules:</b> 3 lives each. Every 5 prompts the rule flips (Does it fly? / Does it swim? / Has wheels?). Answer TRUE or FALSE about the word on the TV before the 2¼-second bar runs out. Correct = +100 (+50 if under 1 s). Wrong or too slow = lose a heart. Last one standing wins — or highest score after 20 prompts.</p>
+    </p><p><b>Rules:</b> 3 lives each. Every 5 prompts the rule flips (Does it fly? / Can you wear it? / Alive but can't swim?). Answer TRUE or FALSE about the word on the TV before the 2¼-second bar runs out. Correct = +100 (+50 if under 1 s). Golden prompts pay double. 3 in a row earns a 🛡 shield that saves your next heart. Wrong or too slow = lose a heart. Knocked out? Sabotage the survivors from your phone. Last one standing wins — or highest score after 20 prompts.</p>
   </details>
 </div>
 
@@ -305,6 +369,7 @@ input.field:focus{border-color:var(--cyan)}
     <span id="netBadge">● CONNECTING…</span>
     <button id="btnSfx" title="M">🔊 SFX</button>
     <button id="btnVoice" title="V">🗣 VOICE</button>
+    <button id="btnMusic" title="B">🎵 MUSIC</button>
     <button id="btnFs" title="F">⛶</button>
   </div>
 
@@ -328,8 +393,9 @@ input.field:focus{border-color:var(--cyan)}
       <button class="btn big" id="btnStart" disabled>▶ START GAME</button>
       <div class="howto">
         Scan the code, then watch the TV. Tap <span class="tag t">TRUE</span> or <span class="tag f">FALSE</span> about the <b>active rule</b> — it flips every 5 prompts.<br>
+        <b>3 in a row</b> = 🛡 shield · <b>✨ golden prompts</b> pay double · knocked out? <b>sabotage</b> the survivors.<br>
         <b>3 ❤️</b> each · <b>+100</b> correct (<b>+50</b> if &lt;1 s) · wrong or slow = <b>−1 ❤️</b> · last one standing wins.
-        <div style="opacity:.6;margin-top:.5rem">Enter / Space = start · Q = back to lobby · M / V = mute sound / voice · F = fullscreen</div>
+        <div style="opacity:.6;margin-top:.5rem">Enter / Space = start · Q = back to lobby · M / V / B = mute sound / voice / music · F = fullscreen</div>
       </div>
     </div>
   </section>
@@ -344,7 +410,9 @@ input.field:focus{border-color:var(--cyan)}
       <div id="promptNo"></div>
     </div>
     <div id="stage">
+      <div id="goldTag">✨ GOLDEN PROMPT · DOUBLE POINTS ✨</div>
       <div id="itemName">…</div>
+      <div id="revFast" hidden></div>
       <div id="outBanner"><div class="ob1"></div><div class="ob2"></div></div>
       <div id="saboToast"></div>
       <div id="speedFlash"></div>
@@ -363,6 +431,9 @@ input.field:focus{border-color:var(--cyan)}
   </section>
 
   <div id="ruleBanner"><div class="rb1">⚠ NEW RULE ⚠</div><div class="rb2"></div><div class="rb3"></div></div>
+  <div id="ruleWarn"><div class="rw1">RULE CHANGING IN</div><div class="rwn"></div><div class="rwo"></div></div>
+  <div id="comeback"><div class="cb1">💖</div><div class="cb2"></div><div class="cb3"></div></div>
+  <div id="duel"><div class="side l"><div class="de"></div><div class="dn"></div><div class="dl"></div></div><div class="side r"><div class="de"></div><div class="dn"></div><div class="dl"></div></div><div class="vs">VS</div><div class="dt">⚔ FINAL TWO ⚔</div></div>
   <div id="countdown"><span></span></div>
   <div id="flash"></div>
 </div>
@@ -387,7 +458,7 @@ input.field:focus{border-color:var(--cyan)}
     <div id="cPulse"></div>
     <div id="cOverlay"><h2></h2><p></p><div id="cAwards"></div><button class="btn" id="btnSabo" hidden>😈 SABOTAGE</button><button class="btn" id="btnRename" hidden>✎ CHANGE NAME</button></div>
     <div id="cFlipBanner"></div>
-    <div id="cSabo" hidden><h2>😈 SABOTAGE</h2><p>Pick a survivor, then flip their TRUE / FALSE buttons for one prompt.</p><div id="saboList"></div><button class="btn big" id="btnFlip" disabled>🔀 FLIP THEIR BUTTONS</button><div id="saboMsg"></div><button class="btn alt" id="btnSaboBack">← BACK</button></div>
+    <div id="cSabo" hidden><h2>😈 SABOTAGE</h2><p>Pick a dirty trick and a survivor. It hits them on the next prompt.</p><div id="saboMoves"></div><div id="saboList"></div><button class="btn big" id="btnFlip" disabled>😈 DO IT</button><div id="saboMsg"></div><button class="btn alt" id="btnSaboBack">← BACK</button></div>
   </div>
 </div>
 
@@ -417,6 +488,14 @@ const EMOJIS = ['😎','🦊','🐸','🐼','🦄','🐙','🤖','👻','🐵','
 const COLORS = ['#ff4d6d','#27e8ff','#ffe14d','#7CFF6B','#c77dff','#ff9f1c','#4dffd2','#ff8fd8'];
 const ABORT = Symbol('abort');
 const SABO_COOLDOWN = 3;            // an eliminated player can sabotage again after this many prompts
+const GOLD_COUNT = 2;               // golden (double points) prompts per game, never in the first rule block
+const SHIELD_STREAK = 3;            // this many correct in a row earns a shield that absorbs the next lost heart
+const SABO_MOVES = {                // tricks an eliminated player can play on a survivor (lasts one prompt)
+  flip:  {icon:'🔀', name:'FLIP BUTTONS',   did:'flipped the buttons of'},
+  shrink:{icon:'🤏', name:'SHRINK BUTTONS', did:'shrank the buttons of'},
+  fog:   {icon:'🌫', name:'SHAKE & BLUR',   did:'fogged up the phone of'},
+  fake:  {icon:'🃏', name:'FAKE RULE',      did:'', secret:true}      // phone shows a wrong rule; the TV stays honest
+};
 const GRACE_MS = 400;               // extra wait for in-flight phone answers (phones time themselves to 2.25 s)
 const ROOM_ROOT = 'rooms/BF';       // rooms/BFABCD  (BF prefix keeps it apart from the cricket game's rooms)
 
@@ -452,14 +531,20 @@ const SIMPLE = [
   {id:'alive',  name:'alive',   q:'IS IT ALIVE?',        say:'Is it alive?',                emoji:'🌱', c1:'#ec4899', c2:'#9d174d'},
   {id:'big',    name:'big',     q:'BIGGER THAN A CAR?',  say:'Is it bigger than a car?',    emoji:'🐘', c1:'#eab308', c2:'#a16207'},
   {id:'edible', name:'edible',  q:'CAN YOU EAT IT?',     say:'Can you eat it?',             emoji:'🍕', c1:'#84cc16', c2:'#3f6212'},
-  {id:'kitchen',name:'kitchen', q:'KITCHEN EQUIPMENT?',  say:'Is it kitchen equipment?',    emoji:'🍳', c1:'#94a3b8', c2:'#334155'}
+  {id:'kitchen',name:'kitchen', q:'KITCHEN EQUIPMENT?',  say:'Is it kitchen equipment?',    emoji:'🍳', c1:'#94a3b8', c2:'#334155'},
+  {id:'ocean',  name:'ocean',   q:'LIVES IN THE OCEAN?', say:'Does it live in the ocean?',  emoji:'🌊', c1:'#0ea5e9', c2:'#0f3f78'},
+  {id:'wear',   name:'wear',    q:'CAN YOU WEAR IT?',    say:'Can you wear it?',            emoji:'👕', c1:'#f472b6', c2:'#7c3aed'}
 ].map(r=>({...r, kind:'simple', keys:[r.name], test:it=>!!it[r.name]}));
 const TWISTS = [
   {id:'nalive',  base:'alive',  name:'alive',  q:'NOT ALIVE?',  say:'Not alive?'},
   {id:'nfly',    base:'fly',    name:'flies',  q:"CAN'T FLY?",  say:"Can't fly?"},
   {id:'nswim',   base:'swim',   name:'swims',  q:"CAN'T SWIM?", say:"Can't swim?"},
   {id:'nwheels', base:'wheels', name:'wheels', q:'NO WHEELS?',  say:'No wheels?'},
-  {id:'nedible', base:'edible', name:'edible', q:'NOT EDIBLE?', say:'Not edible?'}
+  {id:'nedible', base:'edible', name:'edible', q:'NOT EDIBLE?', say:'Not edible?'},
+  {id:'nbig',    base:'big',    name:'big',    q:'NOT BIGGER THAN A CAR?', say:'Not bigger than a car?'},
+  {id:'nkitchen',base:'kitchen',name:'kitchen',q:'NOT KITCHEN EQUIPMENT?', say:'Not kitchen equipment?'},
+  {id:'nocean',  base:'ocean',  name:'ocean',  q:'NOT FROM THE OCEAN?',    say:'Does not live in the ocean?'},
+  {id:'nwear',   base:'wear',   name:'wear',   q:"CAN'T WEAR IT?",         say:"Can't wear it?"}
 ].map(r=>({...r, emoji:'🙅', c1:'#e11d48', c2:'#4c0519', kind:'twist', keys:[r.name], test:it=>!it[r.name]}));
 const combo=(id,q,say,keys,test)=>({id,q,say,emoji:'🧩',c1:'#e879f9',c2:'#6b21a8',kind:'combo',keys,test});
 const COMBOS = [
@@ -468,39 +553,47 @@ const COMBOS = [
   combo('forsw',    'FLIES OR SWIMS?',      'Flies or swims?',         ['flies','swims'],  it=>it.flies||it.swims),
   combo('fnotalive','FLIES BUT NOT ALIVE?', 'Flies, but not alive?',   ['flies','alive'],  it=>it.flies&&!it.alive),
   combo('snotalive','SWIMS BUT NOT ALIVE?', 'Swims, but not alive?',   ['swims','alive'],  it=>it.swims&&!it.alive),
-  combo('foodkit',  'FOOD OR KITCHEN GEAR?','Food or kitchen gear?',   ['edible','kitchen'],it=>it.edible||it.kitchen)
+  combo('foodkit',  'FOOD OR KITCHEN GEAR?','Food or kitchen gear?',   ['edible','kitchen'],it=>it.edible||it.kitchen),
+  combo('anotswim', "ALIVE BUT CAN'T SWIM?","Alive, but can't swim?",  ['alive','swims'],  it=>it.alive&&!it.swims),
+  combo('wheelwear','WHEELS OR WEARABLE?',  'Has wheels, or you can wear it?',['wheels','wear'],it=>it.wheels||it.wear)
 ];
 const RULES = SIMPLE.concat(TWISTS, COMBOS);
 
 /* =====================================================================
    CONTENT — tagged items (some are trick questions; `fact` shows on reveal)
    ===================================================================== */
-const KEYMAP = {f:'flies',s:'swims',w:'wheels',a:'alive',b:'big',e:'edible',k:'kitchen'};
+const KEYMAP = {f:'flies',s:'swims',w:'wheels',a:'alive',b:'big',e:'edible',k:'kitchen',o:'ocean',c:'wear'};
 /* name | flags | not-applicable flags | fun fact
    flags: f=flies s=swims w=wheels a=alive b=bigger-than-a-car e=edible k=kitchen-equipment
+          o=lives-in-the-ocean c=clothing (you can wear it)
    "not-applicable" = too ambiguous, so that word is never asked for that question.            */
 const RAW_ITEMS = [
   // --- animals
-  "Eagle|fa|e","Penguin|sa|e|Can't fly — but a superb swimmer!","Dolphin|sa|eb","Cat|a|e","Horse|a|e",
+  "Eagle|fa|e","Penguin|sa|eo|Can't fly — but a superb swimmer!","Dolphin|sao|eb","Cat|a|e","Horse|a|e",
   "Flying Squirrel|fa|e|It glides — and for this game, that counts!","Duck|fsa|e|Ducks fly AND swim.",
   "Bat|fa|e|The only mammal capable of true flight.","Ostrich|a|e|Fastest bird on land. Zero flying.",
-  "Flying Fish|fsa|e|It glides above the waves, then dives back in.","Shark|sa|eb","Butterfly|fa|e","Sea Turtle|sa|e",
-  "Elephant|sab|e|Elephants swim — trunk up like a snorkel!","Kiwi Bird|a|e","Mosquito|fa|e","Octopus|sa|eb","Giraffe|a|eb",
-  "Bumblebee|fa|e","Jellyfish|sa|eb","Frog|sa|e","Cow|a|e","Seagull|fsa|e|Seagulls fly and float on the sea.","Snail|a|e",
-  "Pelican|fsa|e","Salmon|sae","Whale|sab|e","Seahorse|sa|e","Stingray|sa|eb","Snake|sa|eb|Snakes are strong swimmers.",
-  "Goldfish|sa|e","Ladybug|fa|e","Owl|fa|e","Dragonfly|fa|e","Cheetah|a|e",
+  "Flying Fish|fsao|e|It glides above the waves, then dives back in.","Shark|sao|eb","Butterfly|fa|e","Sea Turtle|sao|e",
+  "Elephant|sab|e|Elephants swim — trunk up like a snorkel!","Kiwi Bird|a|e","Mosquito|fa|e","Octopus|sao|eb","Giraffe|a|eb",
+  "Bumblebee|fa|e","Jellyfish|sao|eb","Frog|sa|e","Cow|a|e","Seagull|fsa|eo|Seagulls fly and float on the sea.","Snail|a|e",
+  "Pelican|fsa|eo","Salmon|sae|o","Whale|sabo|e","Seahorse|sao|e","Stingray|sao|eb","Snake|sa|ebo|Snakes are strong swimmers.",
+  "Goldfish|sa|e|Lives in a bowl, not the ocean.","Ladybug|fa|e","Owl|fa|e","Dragonfly|fa|e","Cheetah|a|e",
   // --- vehicles & things
   "Submarine|sb","Skateboard|w","Bicycle|w","Kite|f","Airplane|fwb||Planes fly AND roll on wheels!","Hot Air Balloon|fb","Rocket|fb",
   "Drone|f","Paper Airplane|f","Frisbee|f||Flies — as long as someone throws it.","Hang Glider|f|b","Canoe|s","Cruise Ship|sb",
-  "Sailboat|s|b","Jet Ski|s","Kayak|s","Rowboat|s","Raft|s","Speedboat|s|b","Ferry|sb","Tugboat|s|b","Shopping Cart|w","Roller Skates|w","Wheelbarrow|w","Car|w","Bus|wb","Wagon|w","Scooter|w",
+  "Sailboat|s|b","Jet Ski|s","Kayak|s","Rowboat|s","Raft|s","Speedboat|s|b","Ferry|sb","Tugboat|s|b","Shopping Cart|w","Roller Skates|w|c","Wheelbarrow|w","Car|w","Bus|wb","Wagon|w","Scooter|w",
   "Office Chair|w||Wheels hiding under your desk.","Suitcase|w","Baby Stroller|w","Wheelchair|w","Tractor|w|b",
   "Pizza Cutter|wk||A tiny wheel with a delicious job.","Train|wb","Unicycle|w||Just one wheel — still counts.",
-  "Sled|||Slides on runners — no wheels!","Ski","Pogo Stick|||Bouncy, but no wheels.","Pencil","Toaster|k",
-  "Lamp","Backpack","Guitar","Clock","Book","Umbrella",
+  "Sled|||Slides on runners — no wheels!","Ski||c","Pogo Stick|||Bouncy, but no wheels.","Pencil","Toaster|k",
+  "Lamp","Backpack||c","Guitar","Clock","Book","Umbrella",
   // --- food
   "Pizza|e|a","Banana|e|a","Apple|e|a","Carrot|e|a","Bread|e|a","Cheese|e|a","Ice Cream|e|a","Pancake|e|a","Taco|e|a",
   "Popcorn|e|a","Cookie|e|a","Watermelon|e|a","Noodles|e|a","Chocolate|e|a","Cupcake|e|a","Pretzel|e|a","Broccoli|e|a",
   "Sandwich|e|a","Donut|e|a|Round like a wheel — but you eat it.",
+  // --- things you can wear
+  "T-Shirt|c","Jeans|c","Cowboy Hat|c","Socks|c","Sunglasses|c","Scarf|c","Wristwatch|c","Crown|c","Necklace|c","Gloves|c",
+  "Bow Tie|c","Raincoat|c","Slippers|c","High Heels|c","Pajamas|c","Wedding Dress|c",
+  // --- more sea life
+  "Clownfish|sao|e","Starfish|ao|se","Crab|ao|se","Blue Whale|sabo|e|The biggest animal that has ever lived.",
   // --- plants
   "Oak Tree|ab|e","Cactus|a|e","Tulip|a|e","Sunflower|a|e",
   // --- kitchen equipment
@@ -512,11 +605,22 @@ const RAW_ITEMS = [
 ];
 const ITEMS = RAW_ITEMS.map(line=>{
   const [name,flags='',na='',fact='']=line.split('|');
-  const it={name,flies:false,swims:false,wheels:false,alive:false,big:false,edible:false,kitchen:false,skip:[],fact};
+  const it={name,flies:false,swims:false,wheels:false,alive:false,big:false,edible:false,kitchen:false,ocean:false,wear:false,skip:[],fact};
   for(const ch of flags) it[KEYMAP[ch]]=true;
   for(const ch of na) it.skip.push(KEYMAP[ch]);
   return it;
 });
+
+/* little picture shown with the answer (words without a good emoji simply go without) */
+const PICS = Object.fromEntries((
+  'Eagle🦅,Penguin🐧,Dolphin🐬,Cat🐈,Horse🐎,Duck🦆,Bat🦇,Shark🦈,Butterfly🦋,Sea Turtle🐢,Elephant🐘,Mosquito🦟,Octopus🐙,Giraffe🦒,Bumblebee🐝,'+
+  'Frog🐸,Cow🐄,Snail🐌,Salmon🐟,Whale🐳,Blue Whale🐋,Snake🐍,Clownfish🐠,Goldfish🐠,Ladybug🐞,Owl🦉,Cheetah🐆,Crab🦀,Skateboard🛹,Bicycle🚲,Kite🪁,'+
+  'Airplane✈️,Rocket🚀,Frisbee🥏,Canoe🛶,Cruise Ship🛳️,Sailboat⛵,Speedboat🚤,Ferry⛴️,Shopping Cart🛒,Roller Skates🛼,Car🚗,Bus🚌,Scooter🛴,'+
+  'Suitcase🧳,Wheelchair🦽,Tractor🚜,Train🚆,Sled🛷,Ski🎿,Pencil✏️,Backpack🎒,Guitar🎸,Clock🕰️,Book📖,Umbrella☂️,Pizza🍕,Banana🍌,Apple🍎,'+
+  'Carrot🥕,Bread🍞,Cheese🧀,Ice Cream🍦,Pancake🥞,Taco🌮,Popcorn🍿,Cookie🍪,Watermelon🍉,Noodles🍜,Chocolate🍫,Cupcake🧁,Pretzel🥨,Broccoli🥦,'+
+  'Sandwich🥪,Donut🍩,T-Shirt👕,Jeans👖,Socks🧦,Sunglasses🕶️,Scarf🧣,Wristwatch⌚,Crown👑,Gloves🧤,High Heels👠,Wedding Dress👰,Oak Tree🌳,'+
+  'Cactus🌵,Tulip🌷,Sunflower🌻,Frying Pan🍳,Fork🍴,Spoon🥄,Mug☕,House🏠,Castle🏰,Mountain⛰️,Stadium🏟️,Semi Truck🚛,T-Rex🦖,Ferris Wheel🎡,Bridge🌉'
+).split(',').map(x=>{ const m=x.match(/^([A-Za-z\- ]+)(.+)$/u); return [m[1],m[2]]; }));
 
 /* =====================================================================
    HELPERS
@@ -564,6 +668,8 @@ const Sfx = {
   correct(){ [660,880,1320].forEach((f,i)=>this.tone(f,.15,'triangle',.22,i*.08)); },
   wrong(){ this.tone(170,.5,'sawtooth',.28,0,70); this.tone(125,.5,'square',.18,0,55); },
   streak(){ [784,988,1175,1568].forEach((f,i)=>this.tone(f,.12,'square',.14,i*.07)); },
+  smash(){ for(let i=0;i<9;i++) this.tone(1800+Math.random()*2600,.12,'square',.07,i*.03,300); this.tone(140,.4,'sawtooth',.22,0,40); },
+  gong(){ [98,147,196,233].forEach((f,i)=>this.tone(f,2,'triangle',.16,i*.02)); this.tone(60,1.2,'sine',.3,0,35); },
   elim(){ [440,370,311,233].forEach((f,i)=>this.tone(f,.22,'sawtooth',.2,i*.16)); },
   siren(){ for(let i=0;i<4;i++){ this.tone(500,.25,'sawtooth',.16,i*.5,1100); this.tone(1100,.25,'sawtooth',.16,i*.5+.25,500); } },
   beep(n){ this.tone(n===0?1200:600,n===0?.35:.15,'square',.18); },
@@ -590,6 +696,56 @@ const Voice = {
   cancel(){ try{ window.speechSynthesis.cancel(); }catch(e){} },
   prime(){ try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; window.speechSynthesis.speak(u); }catch(e){} }
 };
+
+/* background groove: made on the spot like the other sounds, and it speeds up with the timer */
+const Music = {
+  muted:false, on:false, step:0, next:0, iv:0,
+  start(){ if(!Sfx.ctx||this.on) return; this.on=true; this.step=0; this.next=Sfx.ctx.currentTime+.1; this.iv=setInterval(()=>this.fill(),60); },
+  stop(){ this.on=false; clearInterval(this.iv); },
+  note(freq,t,dur,type,vol){
+    const cx=Sfx.ctx, o=cx.createOscillator(), g=cx.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq,t); if(type==='sine') o.frequency.exponentialRampToValueAtTime(45,t+dur);
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g); g.connect(cx.destination); o.start(t); o.stop(t+dur+.02);
+  },
+  fill(){
+    const now=Sfx.ctx.currentTime; if(this.next<now-.5) this.next=now;      // tab was asleep: don't rush to catch up
+    while(this.next<now+.2){
+      const i=this.step++, t=this.next, bar=Math.floor(i/16)%4, root=[110,110,87.31,98][bar];
+      if(!this.muted){
+        if(i%4===0) this.note(150,t,.14,'sine',.2);
+        if(i%2===0) this.note(root*(i%8===6?1.5:1),t,.13,'triangle',.13);
+        if(i%4===2) this.note(6500,t,.03,'square',.012);
+        if([0,3,6,10,13].includes(i%16)) this.note(root*[4,5.04,6,8][(i*7)%4],t,.1,'square',.018);
+      }
+      this.next+=.115*((H.lastDur||TIMER_MS)/TIMER_MS)*(H.duel?.9:1);
+    }
+  }
+};
+/* names are stored in capitals; lower-case them so the voice reads a word and not separate letters */
+const sayName = p => p.name.charAt(0)+p.name.slice(1).toLowerCase();
+const HYPE = {
+  last:  ['One heart left, NAME!','Careful, NAME!','NAME is hanging by a thread!','Last chance, NAME!'],
+  fire:  ["NAME's on fire!",'Unstoppable, NAME!','Somebody stop NAME!'],
+  saved: ['Shield! Lucky, NAME!','Saved by the shield, NAME!'],
+  oof:   ['Oof, NAME!','Oh no, NAME!','Really, NAME?','Ouch, NAME!'],
+  fast:  ['NAME is lightning!','Too quick, NAME!','Speedy, NAME!'],
+  all:   ['Everybody got it!','Big brains!','Too easy!']
+};
+function hype(results, fastest){
+  const one=f=>{ const l=results.filter(f); return l.length?pick(l).p:null; };
+  let p, kind;
+  if((p=one(r=>!r.ok&&!r.blocked&&r.p.lives===1))) kind='last';
+  else if((p=one(r=>r.ok&&[5,8,12].includes(r.p.streak)))) kind='fire';
+  else if((p=one(r=>r.blocked))) kind='saved';
+  else if(Math.random()<.5){
+    if((p=one(r=>!r.ok))) kind='oof';
+    else if(fastest&&Math.random()<.6){ p=fastest.p; kind='fast'; }
+    else if(results.length>1) kind='all';
+  }
+  if(!kind) return;
+  Voice.cancel(); Voice.speak(pick(HYPE[kind]).replace('NAME',p?sayName(p):''),{rate:1.25,pitch:1.2});
+}
 
 /* =====================================================================
    CONFETTI
@@ -626,14 +782,23 @@ const Confetti = {
    ROUTING
    ===================================================================== */
 const params = new URLSearchParams(location.search);
+function startFloaters(){
+  const box=$('#floaters');
+  ['🦅','🐬','🚲','🍕','🐘','🧠','🍳','👕','🚀','🐙','🌵','🛹','🎈','⚡'].forEach((e,i)=>{
+    const s=document.createElement('span'), d=14+rand(14); s.textContent=e;
+    s.style.cssText='left:'+(i*7+rand(4))+'%;font-size:'+(2+rand(4))+'rem;animation-duration:'+d+'s;animation-delay:-'+rand(d)+'s';
+    box.appendChild(s);
+  });
+}
 function route(){
   const hashCode=(location.hash||'').slice(1).toUpperCase();
   if(params.has('room')||/^[A-Z]{4}$/.test(hashCode)) startController(params.get('room')||hashCode);
-  else if(params.has('host')) startHost();
+  else if(params.has('host')){ startFloaters(); startHost(); }
   else {
+    startFloaters();
     show($('#landing'));
     $('#goHost').onclick = ()=>{ show($('#landing'),false); startHost(); };
-    $('#goJoin').onclick = ()=>{ show($('#landing'),false); startController(''); };
+    $('#goJoin').onclick = ()=>{ show($('#landing'),false); show($('#floaters'),false); startController(''); };
   }
 }
 
@@ -642,7 +807,7 @@ function route(){
    ===================================================================== */
 const H = {
   room:null, uid:'', code:'', players:new Map(), cards:new Map(),
-  phase:'lobby', runId:0, cur:null, rule:null, ruleSeq:[], used:new Set(), startCount:0, started:false, lastIdx:-1, lastDur:0
+  phase:'lobby', runId:0, cur:null, rule:null, ruleSeq:[], used:new Set(), startCount:0, started:false, lastIdx:-1, lastDur:0, gold:new Set(), duel:false
 };
 
 function startHost(){
@@ -715,18 +880,20 @@ function bindHostUI(){
   $('#btnStart').onclick = startGame;
   $('#btnAgain').onclick = goLobby;
   $('#btnSfx').onclick = toggleSfx; $('#btnVoice').onclick = toggleVoice;
-  $('#btnFs').onclick = toggleFs;
+  $('#btnMusic').onclick = toggleMusic; $('#btnFs').onclick = toggleFs;
   document.addEventListener('keydown', e=>{
     if(e.target && e.target.tagName==='INPUT') return;
     if(e.key==='Enter'||e.key===' '){ e.preventDefault(); if(H.phase==='lobby') startGame(); else if(H.phase==='end') goLobby(); }
     else if(e.key==='q'||e.key==='Q'){ if(H.phase==='playing') abortToLobby(); else if(H.phase==='end') goLobby(); }
     else if(e.key==='m'||e.key==='M') toggleSfx();
     else if(e.key==='v'||e.key==='V') toggleVoice();
+    else if(e.key==='b'||e.key==='B') toggleMusic();
     else if(e.key==='f'||e.key==='F') toggleFs();
   });
 }
 function toggleSfx(){ Sfx.muted=!Sfx.muted; $('#btnSfx').classList.toggle('off',Sfx.muted); }
 function toggleVoice(){ Voice.muted=!Voice.muted; $('#btnVoice').classList.toggle('off',Voice.muted); if(Voice.muted) Voice.cancel(); }
+function toggleMusic(){ Music.muted=!Music.muted; $('#btnMusic').classList.toggle('off',Music.muted); }
 function toggleFs(){ try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }catch(e){} }
 
 /* ---- networking (Firebase RTDB) ----
@@ -742,16 +909,17 @@ function broadcast(msg, filter){ H.players.forEach(p=>{ if(!filter||filter(p)) s
 function ruleInfo(r){ return r?{id:r.id,q:r.q,emoji:r.emoji,c1:r.c1,c2:r.c2,kind:r.kind}:null; }
 function rankOf(p){ return 1+[...H.players.values()].filter(q=>q.inGame&&q.score>p.score).length; }
 function snapshot(p){
-  const cur=H.cur, flipOn=!!(p.flipNow && cur && !cur.done);
+  const cur=H.cur, fx=(p.fxNow && cur && !cur.done)?p.fxNow:'';
   const o={name:p.name, emoji:p.emoji, color:p.color, phase:H.phase, inGame:p.inGame, alive:p.alive, lives:p.lives, score:p.score,
     streak:p.streak||0, rank:rankOf(p), n:[...H.players.values()].filter(q=>q.inGame).length,
     rule: ruleInfo(H.rule), total:TOTAL_PROMPTS,
     open: !!(cur && !cur.done && p.inGame && p.alive && !(p.cid in cur.answers)), idx: cur?cur.idx:-1, dur: cur?cur.dur:TIMER_MS,
-    flip: flipOn, flipBy: flipOn?p.flipSrc2||'':'',
+    gold: !!(cur && !cur.done && cur.gold), shield: !!p.shield,
+    fx, fxBy: fx&&!SABO_MOVES[fx].secret?p.fxSrc2:'', fakeRule: fx==='fake'?p.fakeRule:null,
     end: p.endInfo||null};
   if(H.phase==='playing' && p.inGame && !p.alive){        // eliminated: give the sabotage menu what it needs
     o.saboLeft=Math.max(0,p.saboAt+SABO_COOLDOWN-H.lastIdx);
-    o.alivePlayers=[...H.players.values()].filter(q=>q.inGame&&q.alive).map(q=>({cid:q.cid,emoji:q.emoji,name:q.name,color:q.color,flip:!!q.flipNext}));
+    o.alivePlayers=[...H.players.values()].filter(q=>q.inGame&&q.alive).map(q=>({cid:q.cid,emoji:q.emoji,name:q.name,color:q.color,hit:!!q.fxNext}));
   }
   return o;
 }
@@ -818,7 +986,7 @@ function allAnswered(cur){
 function resetPlayer(p){
   p.alive=true; p.lives=START_LIVES; p.score=0; p.elimAt=-1; p.endInfo=null;
   p.rtSum=0; p.rtN=0; p.streak=0; p.bestStreak=0; p.bestMs=Infinity; p.wrongs=0; p.timeouts=0; p.minLives=START_LIVES;
-  p.flipNext=false; p.flipNow=false; p.flipSrc=''; p.saboAt=-99;
+  p.fxNext=''; p.fxNow=''; p.fxSrc=''; p.fxSrc2=''; p.fakeRule=null; p.saboAt=-99; p.shield=false;
 }
 function pickEmoji(want, self){
   const taken=new Set([...H.players.values()].filter(q=>q!==self).map(q=>q.emoji));
@@ -836,23 +1004,26 @@ function lockReact(p){
   setReact(p.cid, p.emoji, 'lock'); c.classList.add('locked'); Sfx.tone(900,.05,'triangle',.08);
 }
 
-/* ---- sabotage: eliminated players flip a survivor's TRUE/FALSE buttons for one prompt ---- */
+/* ---- sabotage: eliminated players play one of SABO_MOVES on a survivor for one prompt ---- */
 function onSabo(m){
   const p=H.players.get(String(m.cid||'')), t=H.players.get(String(m.target||''));
+  const kind=Object.prototype.hasOwnProperty.call(SABO_MOVES,m.kind)?m.kind:'flip', mv=SABO_MOVES[kind];
   if(!p || H.phase!=='playing') return;
   const no=msg=>send(p,{t:'sabo',ok:false,msg});
   if(!p.inGame||p.alive) return no('Only eliminated players can sabotage.');
   if(!t||!t.inGame||!t.alive) return no('That player is already out.');
   const left=Math.max(0,p.saboAt+SABO_COOLDOWN-H.lastIdx);
   if(left>0) return no('Recharging… '+left+' more prompt'+(left>1?'s':''));
-  if(t.flipNext) return no(t.name+' is already flipped!');
-  t.flipNext=true; t.flipSrc=p.emoji+' '+p.name; p.saboAt=H.lastIdx;
-  send(p,{t:'sabo',ok:true,msg:'🔀 '+t.name+'’s buttons flip on the next prompt!'});
-  showSaboToast(p,t); updateScoreboard();
+  if(t.fxNext) return no(t.name+' already has a trick coming!');
+  t.fxNext=kind; t.fxSrc=p.emoji+' '+p.name; p.saboAt=H.lastIdx;
+  send(p,{t:'sabo',ok:true,msg:mv.icon+' Sent! It hits '+t.name+' on the next prompt.'});
+  showSaboToast(p,t,mv); updateScoreboard();
 }
 let saboToastT=0;
-function showSaboToast(p,t){
-  const el=$('#saboToast'); el.textContent='😈 '+p.emoji+' '+p.name+' flipped '+t.emoji+' '+t.name+'’s buttons!';
+function showSaboToast(p,t,mv){
+  const el=$('#saboToast');
+  el.textContent=mv.secret ? '😈 '+p.emoji+' '+p.name+' set a secret trap…  trust the TV!'
+                           : '😈 '+p.emoji+' '+p.name+' '+mv.did+' '+t.emoji+' '+t.name+'!';
   el.classList.add('show'); clearTimeout(saboToastT); saboToastT=setTimeout(()=>el.classList.remove('show'),2600);
   Sfx.tone(260,.3,'sawtooth',.14,0,1300); Sfx.tone(1300,.2,'square',.08,.3,300);
 }
@@ -873,6 +1044,8 @@ function goLobby(){
   H.players.forEach(p=>{ p.inGame=true; resetPlayer(p); });
   show($('#sLobby')); show($('#sGame'),false); show($('#sEnd'),false);
   $('#ruleBanner').classList.remove('show'); $('#countdown').classList.remove('show');
+  ['#ruleWarn','#comeback','#duel'].forEach(q=>$(q).classList.remove('show','crack','boom'));
+  $('#sGame').classList.remove('gold','duel'); H.duel=false; Music.stop(); show($('#floaters'));
   renderLobby(); pushAll();
 }
 function abortToLobby(){ goLobby(); }
@@ -907,10 +1080,13 @@ function startGame(){
   if(!H.players.size) return;
   H.players.forEach(p=>{ p.inGame=true; resetPlayer(p); });
   H.startCount=H.players.size; H.lastIdx=-1; H.lastDur=0; H.used.clear(); H.ruleSeq=makeRuleSeq(); H.rule=null; H.cur=null;
-  H.phase='playing'; H.runId++;
+  H.gold.clear(); H.duel=false; $('#sGame').classList.remove('gold','duel');
+  const goldSpots=[]; for(let i=RULE_EVERY;i<TOTAL_PROMPTS;i++) if(i%SPEEDUP_EVERY) goldSpots.push(i);   // not when "FASTER!" is on screen
+  while(H.gold.size<GOLD_COUNT) H.gold.add(pick(goldSpots));
+  H.phase='playing'; H.runId++; show($('#floaters'),false);
   show($('#sLobby'),false); show($('#sGame')); show($('#sEnd'),false);
   $('#rbEmoji').textContent='🧠'; $('#rbText').textContent='GET READY'; $('#promptNo').textContent='';
-  $('#itemName').textContent='…'; $('#reveal').className='';
+  $('#itemName').textContent='…'; $('#reveal').className=''; $('#revFast').hidden=true;
   $('#timerBar').style.transform='scaleX(1)'; $('#timerBar').style.background='#22e06b';
   buildScoreboard(); pushAll();
   runGame();
@@ -918,10 +1094,16 @@ function startGame(){
 async function runGame(){
   try{
     await countdown();
+    Music.start();
     for(let i=0;i<TOTAL_PROMPTS;i++){
-      if(i%RULE_EVERY===0) await ruleSwitch(H.ruleSeq[i/RULE_EVERY]);
+      if(i%RULE_EVERY===0){
+        if(i===TOTAL_PROMPTS/2) await comebackHeart();
+        if(i) await ruleWarning(H.rule);
+        await ruleSwitch(H.ruleSeq[i/RULE_EVERY]);
+      }
       await runPrompt(i);
       if(shouldEnd()) break;
+      if(i<TOTAL_PROMPTS-1) await maybeDuel();
     }
     endGame();
   }catch(e){ if(e!==ABORT) console.error(e); }
@@ -939,6 +1121,57 @@ async function countdown(){
 function setRuleVars(r){
   const h=$('#host'); h.style.setProperty('--c1',r.c1); h.style.setProperty('--c2',r.c2);
   $('#rbEmoji').textContent=r.emoji; $('#rbText').textContent=r.q;
+}
+/* "RULE CHANGING IN 3…2…1", then the old rule breaks into pieces */
+async function ruleWarning(old){
+  const w=$('#ruleWarn'), n=w.querySelector('.rwn'), o=w.querySelector('.rwo');
+  o.innerHTML='';
+  const N=8, cut=[...Array(N+1)].map((_,i)=>[i*100/N+(i%N?rand(7)-3:0), i*100/N+(i%N?rand(7)-3:0)]);   // [top, bottom] x of each crack
+  for(let i=0;i<N;i++){
+    const p=document.createElement('span'); p.textContent=old.emoji+' '+old.q;
+    p.style.clipPath='polygon('+cut[i][0]+'% -20%,'+cut[i+1][0]+'% -20%,'+cut[i+1][1]+'% 120%,'+cut[i][1]+'% 120%)';
+    p.style.setProperty('--dx',((i-N/2)*9)+'vw'); p.style.setProperty('--dy',(rand(2)?1:-1)*(25+rand(35))+'vh'); p.style.setProperty('--dr',(rand(240)-120)+'deg');
+    o.appendChild(p);
+  }
+  w.classList.remove('boom','crack'); w.classList.add('show'); Voice.cancel();
+  for(const k of [3,2,1]){
+    n.textContent=k; n.classList.remove('go'); w.classList.remove('crack'); void n.offsetWidth; n.classList.add('go'); w.classList.add('crack');
+    Sfx.beep(1); await wait(550);
+  }
+  n.textContent='💥'; w.classList.remove('crack'); w.classList.add('boom'); Sfx.smash(); await wait(520);
+  w.classList.remove('show','boom');
+}
+/* halfway point: whoever is alone in last place gets a heart back (or a shield if their hearts are full) */
+async function comebackHeart(){
+  const alive=[...H.players.values()].filter(p=>p.inGame&&p.alive);
+  if(alive.length<2) return;
+  const low=Math.min(...alive.map(p=>p.score)), last=alive.filter(p=>p.score===low);
+  if(last.length!==1) return;
+  const p=last[0], full=p.lives>=START_LIVES;
+  if(full&&p.shield) return;
+  if(full) p.shield=true; else p.lives++;
+  const el=$('#comeback'), got=full?'A FREE SHIELD':'A FREE HEART';
+  el.querySelector('.cb1').textContent=full?'🛡️':'💖';
+  el.querySelector('.cb2').textContent=p.emoji+' '+p.name; el.querySelector('.cb3').textContent='LAST PLACE GETS '+got+'!';
+  el.classList.add('show'); updateScoreboard(); send(p,{t:'gift',shield:full}); Sfx.streak();
+  Voice.cancel(); Voice.speak('Comeback time! '+sayName(p)+' gets '+got.toLowerCase()+'!',{pitch:1.15});
+  await wait(2300); el.classList.remove('show');
+}
+/* the moment a bigger game is down to two players: split screen, slow zoom, dramatic voice */
+async function maybeDuel(){
+  const two=[...H.players.values()].filter(p=>p.inGame&&p.alive);
+  if(H.duel||H.startCount<3||two.length!==2) return;
+  H.duel=true;
+  const el=$('#duel'), g=$('#sGame');
+  two.forEach((p,i)=>{
+    const d=el.querySelector(i?'.r':'.l'); d.style.setProperty('--pc',p.color); g.style.setProperty('--d'+(i+1),p.color);
+    d.querySelector('.de').textContent=p.emoji; d.querySelector('.dn').textContent=p.name;
+    d.querySelector('.dl').textContent='❤'.repeat(p.lives)+(p.shield?' 🛡️':'')+' · '+p.score;
+  });
+  el.classList.add('show'); g.classList.add('duel'); Sfx.gong();
+  broadcast({t:'duel'}, p=>p.inGame&&p.alive);
+  Voice.cancel(); Voice.speak('Final two. '+sayName(two[0])+', versus '+sayName(two[1])+'.',{rate:.8,pitch:.4});
+  await wait(3400); el.classList.remove('show');
 }
 async function ruleSwitch(rule){
   H.rule=rule; H.cur=null;
@@ -965,10 +1198,11 @@ function pickItem(rule){
 function runPrompt(idx){
   return new Promise(resolve=>{
     const rule=H.rule, item=pickItem(rule);
-    const cur=H.cur={idx,item,answer:rule.test(item),dur:promptDur(idx),start:0,answers:{},done:false,timers:[],raf:0,resolve};
-    // sabotage: flips queued by eliminated players land on this prompt only
+    const cur=H.cur={idx,item,answer:rule.test(item),gold:H.gold.has(idx),dur:promptDur(idx),start:0,answers:{},done:false,timers:[],raf:0,resolve};
+    // sabotage: tricks queued by eliminated players land on this prompt only
     H.lastIdx=idx;
-    H.players.forEach(q=>{ q.flipNow=q.flipNext; q.flipSrc2=q.flipNow?q.flipSrc:''; q.flipNext=false; q.flipSrc=''; });
+    H.players.forEach(q=>{ q.fxNow=q.fxNext; q.fxSrc2=q.fxNow?q.fxSrc:''; q.fxNext=''; q.fxSrc='';
+      q.fakeRule=q.fxNow==='fake'?ruleInfo(pick(SIMPLE.filter(r=>!rule.keys.includes(r.name)))):null; });
     updateScoreboard();
     // speed-up: show the current time limit, and shout when it shrinks
     const prevDur=H.lastDur; H.lastDur=cur.dur;
@@ -980,13 +1214,14 @@ function runPrompt(idx){
       Sfx.tone(450,.28,'square',.12,0,1600);
     }
     // UI
+    $('#sGame').classList.toggle('gold',cur.gold); if(cur.gold) [880,1109,1319,1760].forEach((f,i)=>Sfx.tone(f,.18,'triangle',.16,i*.06));
     const nm=$('#itemName'); nm.textContent=item.name.toUpperCase();
     nm.classList.remove('pop'); void nm.offsetWidth; nm.classList.add('pop');
-    $('#reveal').className=''; $('#outBanner').classList.remove('show');
+    $('#reveal').className=''; $('#revFast').hidden=true; $('#outBanner').classList.remove('show');
     $('#promptNo').textContent='PROMPT '+(idx+1)+'/'+TOTAL_PROMPTS;
     const dots=$('#rbDots'); dots.innerHTML=''; const inBlock=idx%RULE_EVERY;
     for(let i=0;i<RULE_EVERY;i++){ const d=document.createElement('i'); if(i<=inBlock) d.className='on'; dots.appendChild(d); }
-    H.cards.forEach(c=>{ c.classList.remove('good','bad','locked'); const r=c.querySelector('.react'); r.className='react'; r.textContent=''; });
+    H.cards.forEach(c=>{ c.classList.remove('good','bad','locked','fastest'); const r=c.querySelector('.react'); r.className='react'; r.textContent=''; });
     const bar=$('#timerBar'); bar.style.transform='scaleX(1)'; bar.style.background='hsl(120,95%,55%)'; $('#timerWrap').classList.remove('urgent');
     Voice.cancel(); Voice.speak(item.name,{rate:1.1});
     Sfx.pop();
@@ -1015,21 +1250,30 @@ function finishPrompt(){
     if(!p.inGame||!p.alive) return;
     const a=cur.answers[p.cid]; let ok=false, reason='';
     if(!a) reason='timeout'; else if(a.v===cur.answer) ok=true; else reason='wrong';
-    let delta=0, bonus=false, lost=0;
+    let delta=0, bonus=false, lost=0, blocked=false, earned=false;
     if(ok){
-      delta=100; if(a.ms<BONUS_MS){ delta+=50; bonus=true; } p.score+=delta; p.rtSum+=a.ms; p.rtN++;
+      delta=100; if(a.ms<BONUS_MS){ delta+=50; bonus=true; } if(cur.gold) delta*=2; p.score+=delta; p.rtSum+=a.ms; p.rtN++;
       p.streak++; p.bestStreak=Math.max(p.bestStreak,p.streak); p.bestMs=Math.min(p.bestMs,a.ms);
+      if(!p.shield && p.streak%SHIELD_STREAK===0) p.shield=earned=true;
     } else {
       lost=p.streak; p.streak=0; if(reason==='timeout') p.timeouts++; else p.wrongs++;
-      p.lives--; p.minLives=Math.min(p.minLives,p.lives); anyWrong=true;
+      anyWrong=true;
+      if(p.shield){ p.shield=false; blocked=true; } else p.lives--;
+      p.minLives=Math.min(p.minLives,p.lives);
       if(p.lives<=0){ p.alive=false; p.elimAt=cur.idx; elimNames.push(p.name); }
     }
-    results.push({p,ok,reason,delta,bonus,lost,ms:a?a.ms:0});
+    results.push({p,ok,reason,delta,bonus,lost,blocked,earned,ms:a?a.ms:0});
   });
+  const fastest=results.length>1 ? results.filter(r=>r.ok).sort((a,b)=>a.ms-b.ms)[0] : null;
   // reveal
   const rv=$('#reveal'); rv.className=(cur.answer?'t':'f')+' show';
   $('#revAns').textContent=cur.answer?'✔ TRUE':'✘ FALSE';
-  $('#revFact').textContent=cur.item.fact||'';
+  $('#revFact').textContent=[PICS[cur.item.name],cur.item.fact].filter(Boolean).join('  ');
+  const rf=$('#revFast'); rf.hidden=true;
+  if(fastest && !elimNames.length){          // the "is out" banner uses the same spot
+    void rf.offsetWidth; rf.hidden=false; rf.style.setProperty('--fc',fastest.p.color);
+    rf.textContent='⚡ '+fastest.p.emoji+' '+fastest.p.name+' '+(fastest.ms/1000).toFixed(2)+'s ⚡';
+  }
   // sounds/effects
   if(anyWrong){
     Sfx.wrong(); const h=$('#host'); h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake');
@@ -1049,20 +1293,22 @@ function finishPrompt(){
     ob.classList.add('show');
     setTimeout(Sfx.elim.bind(Sfx),350); Voice.cancel(); Voice.speak(say,{pitch:.8});
   }
+  if(!elimNames.length) hype(results, fastest);
   // scoreboard + phones
   updateScoreboard();
   results.forEach(r=>{
     const c=H.cards.get(r.p.cid);
     if(c){
-      c.classList.add(r.ok?'good':'bad');
+      c.classList.add(r.ok?'good':'bad'); if(r===fastest) c.classList.add('fastest');
       if(r.ok){ const s=c.querySelector('.pscore'); s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); }
-      else { const hs=c.querySelectorAll('.h'); if(hs[r.p.lives]) hs[r.p.lives].classList.add('break'); }
+      else if(!r.blocked){ const hs=c.querySelectorAll('.h'); if(hs[r.p.lives]) hs[r.p.lives].classList.add('break'); }
     }
     if(r.ok) setReact(r.p.cid,'✔<small>'+(r.ms/1000).toFixed(2)+'s</small>','ok');
     else setReact(r.p.cid, r.reason==='timeout'?'🥶':'✘', r.reason==='timeout'?'frozen':'no');
     if(r.ok&&[3,5,8].includes(r.p.streak)) setTimeout(Sfx.streak.bind(Sfx),250);
-    popDelta(r.p.cid, r.ok?('+'+r.delta+(r.bonus?' ⚡':'')):((r.reason==='timeout'?'⏰ −❤':'✘ −❤')+(r.lost>=3?' 💨':'')), r.ok);
-    send(r.p,{t:'result',ok:r.ok,reason:r.reason,delta:r.delta,bonus:r.bonus,lives:r.p.lives,score:r.p.score,alive:r.p.alive});
+    popDelta(r.p.cid, r.ok?('+'+r.delta+(r.bonus?' ⚡':'')+(r.earned?' 🛡️':'')):r.blocked?'🛡️ SAVED!':((r.reason==='timeout'?'⏰ −❤':'✘ −❤')+(r.lost>=3?' 💨':'')), r.ok);
+    send(r.p,{t:'result',ok:r.ok,reason:r.reason,delta:r.delta,bonus:r.bonus,lives:r.p.lives,score:r.p.score,alive:r.p.alive,
+      gold:cur.gold,blocked:r.blocked,earned:r.earned,trap:r.p.fxNow==='fake'?r.p.fxSrc2:''});
   });
   H.players.forEach(q=>{ if(q.inGame&&!q.alive&&!results.some(r=>r.p===q)) send(q,null); });
   setTimeout(()=>{ if(run===H.runId) cur.resolve(); }, elimNames.length?2800:1500);
@@ -1077,7 +1323,7 @@ function buildScoreboard(){
   const sb=$('#scoreboard'); sb.innerHTML=''; H.cards.clear();
   [...H.players.values()].filter(p=>p.inGame).forEach(p=>{
     const el=document.createElement('div'); el.className='pcard'; el.style.setProperty('--pc',p.color);
-    el.innerHTML='<div class="react"></div><div class="pstreak"></div><div class="pname"><span class="av"></span><span class="nm"></span></div><div class="phearts"></div><div class="pscore">0</div><div class="ppop"></div>';
+    el.innerHTML='<div class="react"></div><div class="pstreak"></div><div class="pname"><span class="av"></span><span class="nm"></span></div><div class="phearts"></div><div class="pscore">0</div><div class="ppop"></div><div class="pshield"></div>';
     el.querySelector('.av').textContent=p.emoji; el.querySelector('.nm').textContent=p.name;
     sb.appendChild(el); H.cards.set(p.cid,el);
   });
@@ -1095,7 +1341,10 @@ function updateScoreboard(){
     const st=p.streak||0; el.classList.remove('fire3','fire5','fire8');
     if(p.alive&&st>=3) el.classList.add(st>=8?'fire8':st>=5?'fire5':'fire3');
     el.querySelector('.pstreak').textContent=(p.alive&&st>=3)?'🔥'+st:'';
-    el.classList.toggle('flipmark', !!(p.alive&&(p.flipNext||(p.flipNow&&H.cur&&!H.cur.done))));
+    const fxShown=[p.fxNext, H.cur&&!H.cur.done?p.fxNow:''].find(k=>k&&!SABO_MOVES[k].secret);
+    el.dataset.fx=fxShown?SABO_MOVES[fxShown].icon:'';
+    el.querySelector('.pshield').textContent=(p.alive&&p.shield)?'🛡️':'';
+    el.classList.toggle('flipmark', !!(p.alive&&fxShown));
   });
 }
 function popDelta(cid,text,good){
@@ -1165,7 +1414,7 @@ function endGame(){
   });
   const soloDead = solo && !all[0].alive;
   const title = soloDead ? 'GAME OVER' : (winners.length>1?'IT\'S A TIE!':'WINNER!');
-  H.phase='end'; H.cur=null;
+  H.phase='end'; H.cur=null; Music.stop();
   const awards=computeAwards(all,winners,standings);
   standings.forEach((p,i)=>{
     const win=winners.includes(p);
@@ -1197,7 +1446,7 @@ function endGame(){
    CONTROLLER (phone)
    ===================================================================== */
 const C = {
-  saboOpen:false, saboTarget:'',
+  saboOpen:false, saboTarget:'', saboMove:'flip',
   code:'', name:'', cid:'', room:null, connected:true, joined:false, hostGone:false, goneT:0,
   lastIdx:-1, promptAt:0, lockT:0, flashT:0, refs:[],
   s:{name:'',color:'#fff',phase:'lobby',inGame:true,alive:true,lives:START_LIVES,score:0,rule:null,open:false,idx:-1,end:null}
@@ -1225,8 +1474,12 @@ function startController(prefill){
   $('#btnFlip').onclick=()=>{
     if(!C.saboTarget||!C.room) return;
     $('#saboMsg').textContent='Sending…'; $('#saboMsg').className='';
-    C.room.child('up').push({t:'sabo',cid:C.cid,target:C.saboTarget});
+    C.room.child('up').push({t:'sabo',cid:C.cid,target:C.saboTarget,kind:C.saboMove});
   };
+  Object.entries(SABO_MOVES).forEach(([k,mv])=>{
+    const b=document.createElement('button'); b.type='button'; b.dataset.k=k; b.textContent=mv.icon+' '+mv.name;
+    b.onclick=()=>{ C.saboMove=k; renderSabo(); }; $('#saboMoves').appendChild(b);
+  });
   // Only auto-rejoin when this same tab was already in this room (page reload); a fresh QR scan shows the name screen.
   if(prefill && $('#inName').value && sess.get('bf_active')===$('#inCode').value) ctrlJoin();
   else if(prefill) $('#inName').focus();
@@ -1313,9 +1566,9 @@ function applyHostMsg(m, skipEv){
     if(newPrompt){
       C.lastIdx=st.idx; C.promptAt=performance.now(); resetChosen(); hideFlash();
       const cm=$('#cMain'); cm.classList.remove('wobble'); void cm.offsetWidth;
-      if(st.flip){
-        cm.classList.add('wobble'); if(navigator.vibrate) navigator.vibrate([60,40,60,40,60]);
-        const fb=$('#cFlipBanner'); fb.textContent='🔀 FLIPPED BY '+(st.flipBy||'A GHOST 👻'); fb.className=''; void fb.offsetWidth; fb.className='show';
+      if(st.fx && !SABO_MOVES[st.fx].secret){
+        if(st.fx==='flip') cm.classList.add('wobble'); if(navigator.vibrate) navigator.vibrate([60,40,60,40,60]);
+        const fb=$('#cFlipBanner'); fb.textContent=SABO_MOVES[st.fx].icon+' SABOTAGED BY '+(st.fxBy||'A GHOST 👻'); fb.className=''; void fb.offsetWidth; fb.className='show';
       }
       clearTimeout(C.lockT); C.lockT=setTimeout(()=>{ if(C.s.open){ C.s.open=false; renderCtrl(); } }, st.dur||TIMER_MS);
     }
@@ -1328,13 +1581,18 @@ function applyHostMsg(m, skipEv){
       vib([120,60,120,60,220]);
     } else if(ev.t==='sabo'){
       const sm=$('#saboMsg'); sm.textContent=ev.msg; sm.className=ev.ok?'ok':'no'; vib(ev.ok?[40,30,90]:[120]);
+    } else if(ev.t==='duel'){
+      ctrlFlash('rule','⚔ FINAL TWO','WINNER TAKES ALL',3200); vib([300,100,300]);
+    } else if(ev.t==='gift'){
+      ctrlFlash('ok',ev.shield?'🛡️ FREE SHIELD':'💖 FREE HEART','COMEBACK TIME!',2200); vib([40,40,40,40,200]);
     } else if(ev.t==='result'){
+      const trap=ev.trap?' 🃏 FAKE RULE BY '+ev.trap:'';
       if(ev.ok){
         const hot=[3,5,8].includes(s.streak);
-        ctrlFlash('ok','✔ +'+ev.delta, (ev.bonus?'⚡ FAST BONUS!':'CORRECT')+(s.streak>=3?'  🔥 '+s.streak:''), 1100);
+        ctrlFlash('ok','✔ +'+ev.delta, (ev.gold?'✨ GOLDEN! ':'')+(ev.earned?'🛡️ SHIELD EARNED!':ev.bonus?'⚡ FAST BONUS!':'CORRECT')+(s.streak>=3?'  🔥 '+s.streak:'')+trap, 1100);
         vib(hot?[40,30,40,30,40,30,160]:(ev.bonus?[20,30,20,30,70]:[30,40,30]));
       } else {
-        ctrlFlash('no',ev.reason==='timeout'?'⏰ TOO SLOW':'✘ WRONG', s.alive?'−1 ♥':'💀 OUT OF HEARTS', 1100);
+        ctrlFlash('no',ev.reason==='timeout'?'⏰ TOO SLOW':'✘ WRONG', (ev.blocked?'🛡️ YOUR SHIELD SAVED YOU':s.alive?'−1 ♥':'💀 OUT OF HEARTS')+trap, 1100);
         vib(s.alive?[200,60,200]:[700]);
       }
     }
@@ -1348,19 +1606,20 @@ function renderSabo(){
   if(!canUse) C.saboOpen=false;
   $('#cSabo').hidden=!C.saboOpen;
   if(!C.saboOpen) return;
+  document.querySelectorAll('#saboMoves button').forEach(b=>b.classList.toggle('sel',b.dataset.k===C.saboMove));
   const list=s.alivePlayers||[], box=$('#saboList'); box.innerHTML='';
   if(!list.some(x=>x.cid===C.saboTarget)) C.saboTarget='';
   list.forEach(x=>{
     const b=document.createElement('button'); b.type='button';
-    b.className='sp'+(x.cid===C.saboTarget?' sel':'')+(x.flip?' fl':''); b.style.setProperty('--pc',x.color);
-    b.textContent=x.emoji+' '+x.name+(x.flip?'  🔀':'');
+    b.className='sp'+(x.cid===C.saboTarget?' sel':'')+(x.hit?' fl':''); b.style.setProperty('--pc',x.color);
+    b.textContent=x.emoji+' '+x.name+(x.hit?'  😈':'');
     b.onclick=()=>{ C.saboTarget=x.cid; renderSabo(); };
     box.appendChild(b);
   });
   if(!list.length) box.textContent='No one left to sabotage!';
   const left=s.saboLeft||0, f=$('#btnFlip');
   f.disabled=!C.saboTarget||left>0;
-  f.textContent=left>0?('⚡ RECHARGING… '+left):'🔀 FLIP THEIR BUTTONS';
+  f.textContent=left>0?('⚡ RECHARGING… '+left):'😈 DO IT';
 }
 function applyRuleColor(r){ if(r){ const d=document.documentElement.style; d.setProperty('--rc', r.c1); d.setProperty('--c1',r.c1); d.setProperty('--c2',r.c2); } }
 function resetChosen(){ $('#btnTrue').classList.remove('chosen'); $('#btnFalse').classList.remove('chosen'); }
@@ -1386,8 +1645,9 @@ function renderCtrl(){
   $('#cName').textContent=(s.emoji?s.emoji+' ':'')+(s.name||C.name);
   $('#cName').style.color=s.color||'#fff';
   let h=''; for(let i=0;i<START_LIVES;i++) h+= i<s.lives?'♥':'<span style="opacity:.25">♥</span>';
-  $('#cHearts').innerHTML=h; $('#cScore').textContent=s.score;
-  $('#cRule').textContent = (s.phase==='playing'&&s.rule) ? (s.rule.emoji+' '+s.rule.q) : ' ';
+  $('#cHearts').innerHTML=h+(s.shield?'🛡️':''); $('#cScore').textContent=s.score;
+  const shown=s.fakeRule||s.rule;
+  $('#cRule').textContent = (s.phase==='playing'&&shown) ? (shown.emoji+' '+shown.q) : ' ';
   const ordn=n=>{ const v=n%100; return n+(['th','st','nd','rd'][(v-20)%10]||['th','st','nd','rd'][v]||'th'); };
   const showInfo=s.phase==='playing' && s.inGame && s.alive && s.n>1;
   $('#cInfo').textContent = showInfo ? ((s.rank===1?'🥇':s.rank===2?'🥈':s.rank===3?'🥉':'🎯')+' '+ordn(s.rank)+' of '+s.n+((s.streak||0)>=2?'   🔥 '+s.streak:'')) : ((s.phase==='playing'&&(s.streak||0)>=2&&s.alive)?'🔥 '+s.streak:'');
@@ -1409,7 +1669,8 @@ function renderCtrl(){
   if(s.phase==='end' && s.end && s.end.awards) s.end.awards.forEach(a=>{ const d=document.createElement('div'); d.textContent=a; aw.appendChild(d); });
   if(mode===null) ov.hidden=true;
   else { ov.hidden=false; ov.className=mode; h2.textContent=t1; p.textContent=t2; }
-  $('#cMain').classList.toggle('flipped', !!s.flip);
+  const cl=$('#cMain').classList;
+  cl.toggle('flipped',s.fx==='flip'); cl.toggle('shrunk',s.fx==='shrink'); cl.toggle('foggy',s.fx==='fog'); cl.toggle('gold',!!s.gold);
   renderSabo();
   $('#btnRename').hidden=!(s.phase==='lobby' && C.connected && !C.hostGone);
 }

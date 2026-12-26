@@ -13,7 +13,7 @@ Be the **last player standing**, or have the **highest score** when 20 prompts h
  
 ### Each Round
 1. The TV shows a word (like *Penguin* or *Skateboard*) and reads it aloud.
-2. A timer bar drains. You have **2.25 seconds**.
+2. A timer bar drains. You start with **2.25 seconds**, and it gets faster as the game goes on.
 3. Tap **TRUE** if the word fits the **active rule**, **FALSE** if it doesn't.
 ### The Rules (they rotate every 5 prompts)
  
@@ -22,11 +22,18 @@ Be the **last player standing**, or have the **highest score** when 20 prompts h
 | 🦅 **DOES IT FLY?** | the thing flies |
 | 🐬 **DOES IT SWIM?** | the thing swims |
 | 🚲 **HAS WHEELS?** | the thing has wheels |
+| 🌱 **IS IT ALIVE?** | the thing is alive |
+| 🐘 **BIGGER THAN A CAR?** | the thing is bigger than a car |
+| 🍕 **CAN YOU EAT IT?** | the thing is food |
+| 🍳 **KITCHEN EQUIPMENT?** | the thing belongs in a kitchen |
+| 🌊 **LIVES IN THE OCEAN?** | the thing lives in the ocean |
+| 👕 **CAN YOU WEAR IT?** | the thing is something you wear |
+
+A game has four rule blocks: two simple rules, then a 🙅 **twist** (the exact opposite of the rule you just played, like *Can't fly?*), then a 🧩 **combo** (two questions at once, like *Alive but can't swim?*).
  
-When the rule changes, the TV flashes a full-screen banner, sounds a siren, and a voice announces it:
+Before the rule changes, the TV counts down "RULE CHANGING IN 3…2…1" and the old rule shatters. Then it flashes a full-screen banner, sounds a siren, and a voice announces it:
 *"New rule: does it swim?"*
  
-Across a 20-prompt game, you'll see four rule blocks, and the rule never repeats back-to-back.
  
 ### Example
 With the rule **DOES IT SWIM?**
@@ -46,10 +53,29 @@ Switch the rule to **DOES IT FLY?** and *Penguin* is suddenly FALSE. That's the 
 |---|---|
 | ✅ Correct answer | **+100** points |
 | ⚡ Correct in **under 1 second** | **+50** bonus (150 total) |
+| ✨ Correct on a **golden prompt** | points are **doubled** (2 per game) |
+| 🛡️ **3 correct in a row** | earns a shield that absorbs your next lost heart |
 | ❌ Wrong answer | **−1 ❤️** |
 | ⏰ No answer in time | **−1 ❤️** |
  
-Everyone starts with **3 hearts**. Lose them all and your phone shows **ELIMINATED** — you can still watch and heckle.
+Everyone starts with **3 hearts**. Lose them all and your phone shows **ELIMINATED** — but you're not done: see Sabotage below.
+
+At the halfway point, whoever is alone in last place gets a free heart (or a shield if their hearts are full).
+
+### Sabotage
+
+Knocked-out players can play a dirty trick on a survivor from their phone. It lasts one prompt, then recharges for 3 prompts.
+
+| Trick | What happens to the survivor |
+|---|---|
+| 🔀 Flip buttons | TRUE and FALSE swap places |
+| 🤏 Shrink buttons | The buttons become tiny |
+| 🌫 Shake & blur | The buttons go grey, blurry and wobbly |
+| 🃏 Fake rule | Their phone shows the wrong rule, so trust the TV! |
+
+### Final Two
+
+When a game of three or more is down to two players, the TV splits in half for a showdown.
  
 ### When the Game Ends
 - **Multiplayer:** the game ends the moment only one player is left alive, or after 20 prompts. If it goes the distance, the **highest score among survivors** wins (ties are shared).
@@ -86,6 +112,7 @@ On a computer, you can also play with the keyboard: **T** / **←** for TRUE, **
 | **Q** | Quit back to the lobby |
 | **M** | Mute sound effects |
 | **V** | Mute the voice |
+| **B** | Mute the music |
 | **F** | Toggle fullscreen |
  
 ---
@@ -102,7 +129,7 @@ On a computer, you can also play with the keyboard: **T** / **←** for TRUE, **
 ## FAQ
  
 **Is the timer really 2.25 seconds?**
-Yes. The bar on the TV runs for exactly 2.25 seconds. Your phone times your tap from the moment the prompt reaches *your* device, so a slow connection doesn't cost you points.
+At the start, yes. It gets 0.1 seconds shorter every 3 prompts. Your phone times your tap from the moment the prompt reaches *your* device, so a slow connection doesn't cost you points.
  
 **Can I change my answer?**
 No. Your first tap locks in.
