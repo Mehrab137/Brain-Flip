@@ -31,7 +31,7 @@ Be the **last player standing**, or have the **highest score** when 20 prompts h
 
 A game has four rule blocks: two simple rules, then a 🙅 **twist** (the exact opposite of the rule you just played, like *Can't fly?*), then a 🧩 **combo** (two questions at once, like *Alive but can't swim?*).
  
-Before the rule changes, the TV counts down "RULE CHANGING IN 3…2…1" and the old rule shatters. Then it flashes a full-screen banner, sounds a siren, and a voice announces it:
+Before the rule changes, the TV counts down 3…2…1 and the old question breaks into pieces. Then it flashes a full-screen banner, sounds a siren, and a voice announces it:
 *"New rule: does it swim?"*
  
  
@@ -53,12 +53,12 @@ Switch the rule to **DOES IT FLY?** and *Penguin* is suddenly FALSE. That's the 
 |---|---|
 | ✅ Correct answer | **+100** points |
 | ⚡ Correct in **under 1 second** | **+50** bonus (150 total) |
-| ✨ Correct on a **golden prompt** | points are **doubled** (2 per game) |
+| ✨ Correct on a **gold card** | points are **doubled** (2 per game) |
 | 🛡️ **3 correct in a row** | earns a shield that absorbs your next lost heart |
 | ❌ Wrong answer | **−1 ❤️** |
 | ⏰ No answer in time | **−1 ❤️** |
  
-Everyone starts with **3 hearts**. Lose them all and your phone shows **ELIMINATED** — but you're not done: see Sabotage below.
+Everyone starts with **3 hearts**. Lose them all and your phone shows **You're out** — but you're not done: see Sabotage below.
 
 At the halfway point, whoever is alone in last place gets a free heart (or a shield if their hearts are full).
 
@@ -68,10 +68,10 @@ Knocked-out players can play a dirty trick on a survivor from their phone. It la
 
 | Trick | What happens to the survivor |
 |---|---|
-| 🔀 Flip buttons | TRUE and FALSE swap places |
-| 🤏 Shrink buttons | The buttons become tiny |
-| 🌫 Shake & blur | The buttons go grey, blurry and wobbly |
-| 🃏 Fake rule | Their phone shows the wrong rule, so trust the TV! |
+| 🔀 Swap the buttons | TRUE and FALSE swap places |
+| 🤏 Tiny buttons | The buttons become tiny |
+| 🌫 Blurry screen | The buttons go grey, blurry and wobbly |
+| 🃏 Wrong question | Their phone shows the wrong rule, so trust the TV! |
 
 ### Final Two
 
@@ -97,10 +97,16 @@ On a computer, you can also play with the keyboard: **T** / **←** for TRUE, **
  
 ---
  
+## The Waiting Room
+
+Eight seats around the table fill up as people scan the code. Tap your own face on your phone to make it jump on the TV while you wait.
+
+---
+
 ## The TV Screen
  
-- A **rule bar** at the top with the active rule and five dots showing progress through the current rule block.
-- The **word** in giant type, and a color-shifting timer bar that goes from green to red.
+- The **question** at the top, with five marks showing how far through the block you are.
+- The **word** on a big card, with a timer bar below it. The card flips over to show the answer.
 - A **scoreboard** at the bottom with every player's name, hearts, and score, plus little pop-ups for points won and hearts lost.
 - **Screen shake and a red flash** whenever someone gets one wrong.
 - A **winner screen** with final standings.
@@ -144,6 +150,6 @@ If they do, the second one gets a number added (e.g., "ANA 2").
 Words don't repeat within a game until the list for that rule runs low, so a 20-prompt game will feel fresh.
  
 **What if the TV stops responding?**
-Phones show *Waiting for host…* and reconnect automatically if the TV comes back. If the TV tab is closed, the room ends.
+Phones show *Lost the TV* and reconnect automatically if the TV comes back. If the TV tab is closed, the room ends.
  
 ---
